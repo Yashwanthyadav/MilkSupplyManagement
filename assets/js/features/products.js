@@ -6,6 +6,7 @@ const productsNavLink = document.getElementById('productsNavLink');
 const dashboardNavLink = document.getElementById('dashboardNavLink');
 const productsSection = document.getElementById('productsSection');
 const customersSection = document.getElementById('customersSection');
+const billingSection = document.getElementById('billingSection');
 const navLinks = document.querySelectorAll('.nav-link');
 
 const showProductFormButton = document.getElementById('showProductFormButton');
@@ -42,6 +43,7 @@ dashboardNavLink.addEventListener('click', (event) => {
 
     productsSection.style.display = 'none';
     customersSection.style.display = 'none';
+    billingSection.style.display = 'none';
 
     document.querySelector('.topbar h1').textContent = 'Dashboard';
     document.querySelector('.topbar p').textContent =
@@ -59,6 +61,7 @@ productsNavLink.addEventListener('click', async (event) => {
     });
 
     customersSection.style.display = 'none';
+    billingSection.style.display = 'none';
     productsSection.style.display = 'block';
 
     document.querySelector('.topbar h1').textContent = 'Manage Products';

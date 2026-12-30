@@ -21,6 +21,7 @@ assets/
         list.js       # Customer table and duplicate review
         utils.js      # Customer helpers
       dashboard.js
+      billing.js       # Monthly price setup and bill previews
       products.js
     lib/        # Shared service clients
 database/
@@ -108,6 +109,19 @@ the supplier portal. They can access only `pages/delivery.html`. Delivery
 statuses are recorded per product; after the supplier confirms a status, only
 an owner can change it. Corrections are recorded in
 `delivery_status_events`.
+
+Migration `005_monthly_billing.sql` adds scheduled daily Pending delivery
+records, month-specific product prices, price locking, and owner bill previews.
+Apply it after `004`. Ensure the Supabase `pg_cron` extension is enabled before
+applying the migration. It schedules delivery generation for 00:05
+Asia/Kolkata daily. Review the scheduled job in Supabase after applying it.
+Product units are kept stable while the current month has delivery records or
+locked prices; create a separate product when the measurement unit changes.
+Days before this migration was applied cannot be reconstructed reliably from
+the current assignments; use a fully covered month for billing. The preview
+charges only Delivered quantities, shows Skipped as zero, and provides owner
+controls to resolve Pending items. Payments and finalized invoices are not
+part of this migration.
 
 The invitation endpoint is a Supabase Edge Function and must be deployed
 separately from Vite:

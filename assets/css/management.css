@@ -3,12 +3,14 @@
 ================================= */
 
 #customersSection,
-#productsSection {
+#productsSection,
+#billingSection {
     margin-top: 20px;
 }
 
 #customersSection .panel,
-#productsSection .panel {
+#productsSection .panel,
+#billingSection .panel {
     max-width: 1050px;
     margin: 0 auto;
     padding: 30px;
@@ -18,20 +20,23 @@
 }
 
 #customersSection .panel-header,
-#productsSection .panel-header {
+#productsSection .panel-header,
+#billingSection .panel-header {
     padding-bottom: 20px;
     border-bottom: 1px solid #edf0f4;
     margin-bottom: 25px;
 }
 
 #customersSection .panel-header h3,
-#productsSection .panel-header h3 {
+#productsSection .panel-header h3,
+#billingSection .panel-header h3 {
     font-size: 21px;
     color: #172b4d;
 }
 
 #customersSection .panel-header p,
-#productsSection .panel-header p {
+#productsSection .panel-header p,
+#billingSection .panel-header p {
     font-size: 13px;
     color: #8792a5;
 }
@@ -349,7 +354,8 @@
 }
 
 #customersSection table td,
-#productsSection table td {
+#productsSection table td,
+#billingSection table td {
     vertical-align: middle;
 }
 
@@ -370,11 +376,128 @@
     border-color: #279e7a;
 }
 
+.billing-month-picker {
+    display: grid;
+    gap: 6px;
+    max-width: 260px;
+    margin-bottom: 20px;
+}
+
+.billing-month-picker label {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.billing-month-picker input,
+#billingSection table input,
+#billingSection table select {
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    background: white;
+    color: #202b3c;
+    font: inherit;
+}
+
+#billingSection table input {
+    width: 140px;
+}
+
+.billing-message,
+.billing-coverage {
+    margin: 10px 0 16px;
+    color: #475467;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.billing-message.error,
+.billing-coverage.warning {
+    color: #a33b2f;
+}
+
+.billing-message.success,
+.billing-coverage.success {
+    color: #16835d;
+}
+
+.billing-section-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 24px 0 12px;
+}
+
+.billing-section-heading h4 {
+    color: #172b4d;
+    font-size: 16px;
+}
+
+.billing-section-heading p {
+    margin-top: 5px;
+    color: #8792a5;
+    font-size: 12px;
+}
+
+.billing-lock-status,
+.billing-secondary {
+    display: block;
+    margin-top: 4px;
+    color: #69758a;
+    font-size: 12px;
+}
+
+.billing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.billing-actions button,
+#pendingDeliveriesBody button {
+    padding: 9px 13px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    background: white;
+    color: #344054;
+    font: inherit;
+    cursor: pointer;
+}
+
+.billing-actions button:first-child {
+    border-color: #16835d;
+    background: #16835d;
+    color: white;
+}
+
+.billing-actions button:disabled,
+#pendingDeliveriesBody button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+#pendingDeliveriesBody select {
+    margin-right: 7px;
+}
+
+.billing-preview-heading {
+    margin-top: 34px;
+}
+
+.pending-review-heading {
+    margin-top: 34px;
+}
+
 /* MOBILE FORMS */
 
 @media (max-width: 700px) {
     #customersSection .panel,
-    #productsSection .panel {
+    #productsSection .panel,
+    #billingSection .panel {
         padding: 17px;
     }
 
@@ -422,5 +545,17 @@
     #importCustomersButton,
     #showCustomerFormButton {
         width: 100%;
+    }
+
+    .billing-actions {
+        flex-direction: column;
+    }
+
+    .billing-actions button {
+        width: 100%;
+    }
+
+    .billing-section-heading {
+        flex-direction: column;
     }
 }

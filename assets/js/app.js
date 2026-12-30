@@ -26,10 +26,14 @@ actionButtons.forEach(button => {
             return;
         }
 
+        if (action === "bill") {
+            document.getElementById("billingNavLink").click();
+            return;
+        }
+
         const messages = {
             customer: "Customer management module will be developed next.",
             delivery: "Daily delivery module will be developed next.",
-            bill: "Monthly billing module will be developed next.",
             payment: "Payment management module will be developed next."
         };
 
