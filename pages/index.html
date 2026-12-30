@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MilkFlow | Milk Supply Management</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/management.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">🥛</span>
+                <div>
+                    <h2>MilkFlow</h2>
+                    <small>Supply Management</small>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <p class="nav-heading">MAIN MENU</p>
+
+                <a href="#" class="nav-link active" id="dashboardNavLink">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="#" class="nav-link" id="customersNavLink">
+                    <span>👥</span> Customers
+                </a>
+                <a href="#" class="nav-link" id="productsNavLink">
+                    <span>📦</span> Manage Products
+                </a>
+                <a href="./owner-deliveries.html" class="nav-link">
+                    <span>🥛</span> Daily Deliveries
+                </a>
+
+                <a href="#" class="nav-link">
+                    <span>🧾</span> Monthly Bills
+                </a>
+
+                <a href="#" class="nav-link">
+                    <span>₹</span> Payments
+                </a>
+
+                <a href="#" class="nav-link">
+                    <span>🔔</span> Notifications
+                </a>
+
+                <p class="nav-heading">MANAGEMENT</p>
+
+                <a href="#" class="nav-link">
+                    <span>📊</span> Reports
+                </a>
+
+                <a href="#" class="nav-link">
+                    <span>⚙</span> Settings
+                </a>
+
+                <button type="button" id="logoutButton" class="logout-button">
+                    <span aria-hidden="true">↪</span> Logout
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="owner-avatar">O</div>
+                <div>
+                    <strong>Owner</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome back! Here's your business overview.</p>
+                </div>
+
+                <div class="topbar-right">
+                    <span id="currentDate"></span>
+                    <button class="notification-btn" aria-label="Notifications">🔔</button>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h2>Your daily business overview 🥛</h2>
+                    <p>Manage your milk supply business in one place.</p>
+                </div>
+                <span class="welcome-icon">🥛</span>
+            </section>
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Customers</span>
+                        <span class="stat-icon blue">👥</span>
+                    </div>
+                    <h2 id="customerCount">—</h2>
+                    <small>Registered customers</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Today's Milk Supply</span>
+                        <span class="stat-icon green">🥛</span>
+                    </div>
+                    <h2>85.5 L</h2>
+                    <small>Total quantity delivered</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Today's Revenue</span>
+                        <span class="stat-icon orange">₹</span>
+                    </div>
+                    <h2>₹2,565</h2>
+                    <small>Illustrative daily revenue</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Pending Payments</span>
+                        <span class="stat-icon red">⏳</span>
+                    </div>
+                    <h2>₹12,500</h2>
+                    <small>Outstanding balance</small>
+                </div>
+
+            </section>
+
+            <!-- LOWER SECTION -->
+            <section class="content-grid">
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Recent Deliveries</h3>
+                            <p>Latest milk supply activity</p>
+                        </div>
+                        <button class="view-btn">View All</button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deliveryTable">
+                                <tr>
+                                    <td>Ramesh Kumar</td>
+                                    <td>1 L</td>
+                                    <td><span class="status delivered">Delivered</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Suresh Rao</td>
+                                    <td>2 L</td>
+                                    <td><span class="status delivered">Delivered</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Priya Sharma</td>
+                                    <td>0.5 L</td>
+                                    <td><span class="status pending">Pending</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel quick-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Quick Actions</h3>
+                            <p>Frequently used operations</p>
+                        </div>
+                    </div>
+
+                    <button type="button" class="action-btn" id="addCustomerButton">
+                        <span>👤</span> Add Customer
+                    </button>
+
+                    <button class="action-btn" data-action="delivery">
+                        <span>🥛</span> Record Delivery
+                    </button>
+
+                    <button class="action-btn" data-action="bill">
+                        <span>🧾</span> Generate Monthly Bill
+                    </button>
+
+                    <button class="action-btn" data-action="payment">
+                        <span>💰</span> Record Payment
+                    </button>
+                </div>
+
+            </section>
+
+
+            <!-- CUSTOMER MANAGEMENT -->
+            <section id="customersSection" style="display: none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Customers</h3>
+                            <p>View and manage your customer records.</p>
+                        </div>
+                        <div class="customer-header-actions">
+                            <button type="button" id="importCustomersButton"
+                                title="Import customer records from a CSV file. Serial numbers are generated automatically.">
+                                Import Customers
+                            </button>
+                            <input type="file" id="customerImportFile"
+                                accept=".csv,text/csv" hidden>
+                            <button type="button" id="showCustomerFormButton">
+                                + Add Customer
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="duplicateCustomersSection" class="duplicate-review"
+                        style="display: none;">
+                        <h3>Duplicate phone numbers</h3>
+                        <p>Choose the customer record to keep. Other phone contacts
+                            and delivery addresses will be combined into it.</p>
+                        <div id="duplicateCustomersList"></div>
+                    </div>
+
+                    <div class="customer-search">
+                        <label for="customerSearch">Search customers</label>
+                        <input type="search" id="customerSearch"
+                            placeholder="Search by name, phone, or address">
+                    </div>
+
+                    <form id="customerForm" style="display: none;">
+                        <h3 id="customerFormTitle">Add New Customer</h3>
+
+                        <div>
+                            <label for="customerSerialNumber">Customer Serial No.</label>
+                            <input type="text" id="customerSerialNumber"
+                                value="Assigned after saving" readonly>
+                        </div>
+
+                        <div class="customer-status-field">
+                            <label for="customerIsActive">Customer status</label>
+                            <label class="customer-status-toggle">
+                                <input type="checkbox" id="customerIsActive">
+                                Active
+                            </label>
+                        </div>
+
+                        <div>
+                            <label for="customerName">Customer Name *</label>
+                            <input type="text" id="customerName"
+                                placeholder="Enter customer name" required>
+                        </div>
+
+                        <div class="customer-field-group">
+                            <label>Phone Numbers *</label>
+                            <div id="customerPhones"></div>
+                            <button type="button" id="addCustomerPhoneButton">
+                                + Add Phone Number
+                            </button>
+                        </div>
+
+                        <div class="customer-field-group customer-address-field">
+                            <label>Delivery Addresses</label>
+                            <div id="customerAddresses"></div>
+                        </div>
+
+                        <div class="customer-field-group">
+                            <label>Products and daily quantity</label>
+                            <div id="customerProducts"></div>
+                            <button type="button" id="addCustomerProductButton">
+                                + Add Product
+                            </button>
+                            <small class="customer-field-hint">
+                                Choose from active products in Manage Products and enter the daily quantity in that product's unit.
+                            </small>
+                        </div>
+
+                        <button type="submit" id="saveCustomerButton">
+                            Save Customer
+                        </button>
+
+                        <button type="button" id="cancelCustomerButton">
+                            Cancel
+                        </button>
+
+                    </form>
+
+                    <p id="customerMessage" role="status" aria-live="polite"></p>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Serial No.</th>
+                                    <th>Customer</th>
+                                    <th>Phone Numbers</th>
+                                    <th>Delivery Addresses</th>
+                                    <th>Products / Day</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <tr>
+                                    <td colspan="7">Open Customers to load records.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- MANAGE PRODUCTS SECTION -->
+            <section id="productsSection" style="display: none;">
+
+                <div class="panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Manage Products</h3>
+                            <p>Manage your product catalogue and standard prices.</p>
+                        </div>
+
+                        <button type="button" id="showProductFormButton">
+                            + Add Product
+                        </button>
+                    </div>
+
+                    <!-- PRODUCT FORM -->
+                    <form id="productForm" style="display: none;">
+
+                        <h3 id="productFormTitle">Add New Product</h3>
+
+                        <label for="productName">Product Name *</label>
+                        <input type="text" id="productName" placeholder="Example: Milk" required>
+
+                        <label for="productUnit">Measurement Unit *</label>
+                        <select id="productUnit" required>
+                            <option value="litre">Litre</option>
+                            <option value="kg">Kg</option>
+                            <option value="piece">Piece</option>
+                            <option value="pack">Pack</option>
+                        </select>
+
+                        <label for="productPrice">Standard Price (₹) *</label>
+                        <input type="number" id="productPrice" min="0" step="0.01" placeholder="Example: 60" required>
+
+                        <button type="submit" id="saveProductButton">
+                            Save Product
+                        </button>
+
+                        <button type="button" id="cancelProductButton">
+                            Cancel
+                        </button>
+
+                        <p id="productMessage"></p>
+
+                    </form>
+
+                    <!-- PRODUCT LIST -->
+                    <div class="table-wrapper">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Unit</th>
+                                    <th>Standard Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="productsTableBody">
+                                <tr>
+                                    <td colspan="5">Loading products...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <footer>
+                MilkFlow © 2026 | Milk Supply Management System
+            </footer>
+
+        </main>
+    </div>
+
+    <script type="module" src="../assets/js/app.js"></script>
+    <script type="module" src="../assets/js/features/dashboard.js"></script>
+    <script type="module" src="../assets/js/features/customers.js"></script>
+    <script type="module" src="../assets/js/features/products.js"></script>
+</body>
+
+</html>

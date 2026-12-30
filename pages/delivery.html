@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Person Portal - MilkFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/deliveries.css">
+</head>
+<body class="delivery-page delivery-supplier-page">
+    <main class="delivery-shell">
+        <header class="delivery-header">
+            <div>
+                <p class="delivery-eyebrow">MilkFlow · Supplier Workspace</p>
+                <h1>Your delivery activity</h1>
+                <p class="delivery-intro">
+                    You’re signed in as a delivery person. Review and update
+                    today’s assigned deliveries here.
+                </p>
+                <p class="delivery-date">Today: <time id="todayLabel"></time></p>
+            </div>
+            <button type="button" id="logoutButton"
+                class="secondary-button logout-button">
+                <span aria-hidden="true">↪</span> Sign out
+            </button>
+        </header>
+
+        <section class="supplier-identity" aria-label="Delivery person portal">
+            <span class="supplier-identity-icon" aria-hidden="true">🥛</span>
+            <div>
+                <p class="supplier-identity-kicker">SIGNED-IN ROLE</p>
+                <h2>Delivery Person Portal</h2>
+                <p>Your account is set up for today’s assigned delivery activity.</p>
+            </div>
+            <span class="supplier-identity-role">DELIVERY PERSON</span>
+        </section>
+
+        <p id="deliveryMessage" class="delivery-message" role="status"
+            aria-live="polite"></p>
+
+        <section class="delivery-panel">
+            <div class="delivery-panel-header">
+                <div>
+                    <h2>Your assigned deliveries</h2>
+                    <p>Update the status of each product on today’s route.</p>
+                </div>
+                <button type="button" id="refreshDeliveriesButton"
+                    class="secondary-button">Refresh list</button>
+            </div>
+            <div class="delivery-table-wrap">
+                <table class="delivery-table">
+                    <thead>
+                        <tr>
+                            <th>Customer / delivery details</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deliveryRows">
+                        <tr><td colspan="5">Loading today’s deliveries…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="../assets/js/features/deliveries/supplier.js"></script>
+</body>
+</html>

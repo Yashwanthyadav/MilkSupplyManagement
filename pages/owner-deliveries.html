@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Deliveries - MilkFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/deliveries.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">🥛</span>
+                <div>
+                    <h2>MilkFlow</h2>
+                    <small>Supply Management</small>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <p class="nav-heading">MAIN MENU</p>
+                <a href="./index.html" class="nav-link">
+                    <span>▦</span> Dashboard
+                </a>
+                <a href="./index.html" class="nav-link">
+                    <span>👥</span> Customers
+                </a>
+                <a href="./index.html" class="nav-link">
+                    <span>📦</span> Manage Products
+                </a>
+                <a href="./owner-deliveries.html" class="nav-link active"
+                    aria-current="page">
+                    <span>🥛</span> Daily Deliveries
+                </a>
+                <a href="./index.html" class="nav-link">
+                    <span>🧾</span> Monthly Bills
+                </a>
+                <a href="./index.html" class="nav-link">
+                    <span>₹</span> Payments
+                </a>
+                <a href="./index.html" class="nav-link">
+                    <span>🔔</span> Notifications
+                </a>
+
+                <p class="nav-heading">MANAGEMENT</p>
+                <a href="./index.html" class="nav-link">
+                    <span>📊</span> Reports
+                </a>
+                <a href="./index.html" class="nav-link">
+                    <span>⚙</span> Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="owner-avatar">O</div>
+                <div>
+                    <strong>Owner</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Daily Deliveries</h1>
+                    <p>Manage supplier invitations and today's delivery status.</p>
+                </div>
+                <div class="topbar-right">
+                    <span id="todayLabel"></span>
+                    <button type="button" id="logoutButton"
+                        class="secondary-button logout-button">
+                        <span aria-hidden="true">↪</span> Sign out
+                    </button>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h2>Daily delivery operations 🥛</h2>
+                    <p>Invite suppliers and review today's delivery activity.</p>
+                </div>
+                <span class="welcome-icon">🥛</span>
+            </section>
+
+            <p id="deliveryMessage" class="delivery-message" role="status"
+                aria-live="polite"></p>
+
+            <section class="delivery-panel panel supplier-invite-panel">
+                <div class="delivery-panel-header">
+                    <div>
+                        <h2>Invite delivery supplier</h2>
+                        <p>Send a sign-in invitation. The supplier receives access only to today’s delivery portal.</p>
+                    </div>
+                </div>
+                <form id="inviteForm" class="supplier-invite-form">
+                    <label for="inviteEmail">Supplier email</label>
+                    <input type="email" id="inviteEmail" autocomplete="email"
+                        placeholder="supplier@example.com" required>
+                    <button type="submit" id="inviteButton" class="primary-button">
+                        Send invitation
+                    </button>
+                </form>
+                <p id="inviteMessage" class="delivery-message" role="status"
+                    aria-live="polite"></p>
+            </section>
+
+            <section class="delivery-panel panel">
+                <div class="delivery-panel-header">
+                    <div>
+                        <h2>Today’s delivery status</h2>
+                        <p>Correct a saved status here. Each correction is recorded.</p>
+                    </div>
+                    <button type="button" id="refreshDeliveriesButton"
+                        class="secondary-button">Refresh list</button>
+                </div>
+                <div class="delivery-table-wrap">
+                    <table class="delivery-table">
+                        <thead>
+                            <tr>
+                                <th>Customer / delivery details</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                                <th>Owner correction</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deliveryRows">
+                            <tr><td colspan="5">Loading today’s deliveries…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer>
+                MilkFlow © 2026 | Milk Supply Management System
+            </footer>
+        </main>
+    </div>
+    <script type="module" src="../assets/js/features/deliveries/owner.js"></script>
+</body>
+</html>
