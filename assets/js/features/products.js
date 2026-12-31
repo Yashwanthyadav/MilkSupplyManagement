@@ -13,8 +13,11 @@ const billingMonth = document.getElementById('billingMonth');
 const navLinks = document.querySelectorAll('.nav-link');
 
 const showProductFormButton = document.getElementById('showProductFormButton');
+const productDialog = document.getElementById('productDialog');
 const productForm = document.getElementById('productForm');
 const cancelProductButton = document.getElementById('cancelProductButton');
+const closeProductDialogButton =
+    document.getElementById('closeProductDialogButton');
 const monthlyPriceMonth = document.getElementById('monthlyPriceMonth');
 const monthlyPriceMessage = document.getElementById('monthlyPriceMessage');
 const monthlyPricesBody = document.getElementById('monthlyPricesBody');
@@ -27,11 +30,15 @@ const lockMonthlyPricesButton =
 
 const productsTableBody = document.getElementById('productsTableBody');
 const productMessage = document.getElementById('productMessage');
+const productFeedback = document.getElementById('productFeedback');
 
 const productFormTitle = document.getElementById('productFormTitle');
+const productDialogDescription =
+    document.getElementById('productDialogDescription');
 const saveProductButton = document.getElementById('saveProductButton');
 
 let editingProductId = null;
+let products = [];
 
 // Dashboard sections
 const dashboardSections = [
@@ -97,53 +104,51 @@ showProductFormButton.addEventListener('click', () => {
 
     productForm.reset();
     productFormTitle.textContent = 'Add New Product';
+    productDialogDescription.textContent =
+        'Add a product to your catalogue.';
     saveProductButton.textContent = 'Save Product';
 
     productMessage.textContent = '';
-    productForm.style.display = 'grid';
+    productFeedback.textContent = '';
+    productDialog.showModal();
+    document.getElementById('productName').focus();
 });
 
-// Cancel form
-cancelProductButton.addEventListener('click', () => {
+function resetProductDialog() {
     productForm.reset();
-    productForm.style.display = 'none';
-
     editingProductId = null;
     productMessage.textContent = '';
+    productMessage.style.color = '';
+    saveProductButton.disabled = false;
+    saveProductButton.textContent = 'Save Product';
+    cancelProductButton.disabled = false;
+    closeProductDialogButton.disabled = false;
+}
+
+productDialog.addEventListener('close', resetProductDialog);
+productDialog.addEventListener('cancel', event => {
+    if (saveProductButton.disabled) {
+        event.preventDefault();
+    }
 });
 
-// Load products from Supabase
-async function loadProducts() {
+cancelProductButton.addEventListener('click', () => productDialog.close());
+closeProductDialogButton.addEventListener(
+    'click',
+    () => productDialog.close()
+);
 
-    productsTableBody.innerHTML = `
-        <tr><td colspan="5">Loading products...</td></tr>
-    `;
+function renderProducts() {
+    productsTableBody.replaceChildren();
 
-    const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-    if (error) {
-        console.error(error);
-
-        productsTableBody.innerHTML = `
-            <tr><td colspan="5">Unable to load products.</td></tr>
-        `;
-        return;
-    }
-
-    if (!data || data.length === 0) {
+    if (products.length === 0) {
         productsTableBody.innerHTML = `
             <tr><td colspan="5">No products added yet.</td></tr>
         `;
         return;
     }
 
-    productsTableBody.innerHTML = '';
-
-    data.forEach(product => {
-
+    products.forEach(product => {
         const row = document.createElement('tr');
 
         const nameCell = document.createElement('td');
@@ -183,7 +188,11 @@ async function loadProducts() {
             : 'Activate';
 
         statusButton.addEventListener('click', () => {
-            changeProductStatus(product.id, !product.is_active);
+            changeProductStatus(
+                product.id,
+                !product.is_active,
+                statusButton
+            );
         });
 
         const deleteButton = document.createElement('button');
@@ -206,6 +215,28 @@ async function loadProducts() {
 
         productsTableBody.appendChild(row);
     });
+}
+
+// Load products from Supabase
+async function loadProducts() {
+    productsTableBody.innerHTML =
+        '<tr><td colspan="5">Loading products...</td></tr>';
+
+    const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        console.error('Unable to load products:', error);
+        products = [];
+        productsTableBody.innerHTML =
+            '<tr><td colspan="5">Unable to load products.</td></tr>';
+        return;
+    }
+
+    products = data || [];
+    renderProducts();
 }
 
 function selectedPricingMonthStart() {
@@ -312,12 +343,8 @@ async function loadMonthlyPrices() {
         '<tr><td colspan="3">Loading monthly prices…</td></tr>';
 
     try {
-        const [productsResult, pricesResult, statusResult] =
+        const [pricesResult, statusResult] =
             await Promise.all([
-                supabase
-                    .from('products')
-                    .select('id, name, unit, standard_price, is_active')
-                    .order('name'),
                 supabase
                     .from('monthly_product_prices')
                     .select('product_id, unit_price, product_name, product_unit')
@@ -327,9 +354,6 @@ async function loadMonthlyPrices() {
                 })
             ]);
 
-        if (productsResult.error) {
-            throw productsResult.error;
-        }
         if (pricesResult.error) {
             throw pricesResult.error;
         }
@@ -342,7 +366,6 @@ async function loadMonthlyPrices() {
             throw new Error('Monthly billing status was not returned.');
         }
 
-        const products = productsResult.data || [];
         const isLocked = Boolean(status.rates_locked_at);
         renderMonthlyPrices(products, pricesResult.data || [], isLocked);
         monthlyPricingLockStatus.textContent = isLocked
@@ -476,12 +499,14 @@ function editProduct(product) {
     document.getElementById('productPrice').value = product.standard_price;
 
     productFormTitle.textContent = 'Edit Product';
+    productDialogDescription.textContent =
+        'Update this product\'s details.';
     saveProductButton.textContent = 'Update Product';
 
     productMessage.textContent = '';
-    productForm.style.display = 'block';
-
-    productForm.scrollIntoView({ behavior: 'smooth' });
+    productFeedback.textContent = '';
+    productDialog.showModal();
+    document.getElementById('productName').focus();
 }
 
 async function productNameAlreadyExists(name, currentProductId) {
@@ -518,6 +543,8 @@ productForm.addEventListener('submit', async (event) => {
 
     saveProductButton.disabled = true;
     saveProductButton.textContent = 'Saving...';
+    cancelProductButton.disabled = true;
+    closeProductDialogButton.disabled = true;
 
     try {
 
@@ -562,17 +589,28 @@ productForm.addEventListener('submit', async (event) => {
             throw result.error;
         }
 
-        productMessage.textContent = editingProductId
+        const savedProduct = result.data?.[0];
+        if (!savedProduct) {
+            throw new Error('The saved product was not returned.');
+        }
+
+        const successMessage = editingProductId
             ? 'Product updated successfully!'
             : 'Product added successfully!';
 
-        productMessage.style.color = 'green';
+        const existingIndex = products.findIndex(
+            product => product.id === savedProduct.id
+        );
+        if (existingIndex === -1) {
+            products.unshift(savedProduct);
+        } else {
+            products[existingIndex] = savedProduct;
+        }
+        renderProducts();
+        productFeedback.textContent = successMessage;
+        productFeedback.className = 'billing-message success';
+        productDialog.close();
 
-        productForm.reset();
-        productForm.style.display = 'none';
-        editingProductId = null;
-
-        await loadProducts();
         await loadMonthlyPrices();
 
     } catch (error) {
@@ -585,6 +623,8 @@ productForm.addEventListener('submit', async (event) => {
     } finally {
 
         saveProductButton.disabled = false;
+        cancelProductButton.disabled = false;
+        closeProductDialogButton.disabled = false;
         saveProductButton.textContent = editingProductId
             ? 'Update Product'
             : 'Save Product';
@@ -593,20 +633,41 @@ productForm.addEventListener('submit', async (event) => {
 });
 
 // Activate or deactivate product
-async function changeProductStatus(productId, newStatus) {
-
-    const { error } = await supabase
-        .from('products')
-        .update({ is_active: newStatus })
-        .eq('id', productId);
-
-    if (error) {
-        alert('Unable to update product: ' + error.message);
+async function changeProductStatus(productId, newStatus, button) {
+    const product = products.find(item => item.id === productId);
+    if (!product) {
         return;
     }
 
-    await loadProducts();
-    await loadMonthlyPrices();
+    button.disabled = true;
+    button.textContent = newStatus ? 'Activating...' : 'Deactivating...';
+
+    try {
+        const { data, error } = await supabase
+            .from('products')
+            .update({ is_active: newStatus })
+            .eq('id', productId)
+            .select('*')
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        const index = products.findIndex(item => item.id === productId);
+        if (index !== -1) {
+            products[index] = data;
+        }
+        renderProducts();
+        await loadMonthlyPrices();
+    } catch (error) {
+        console.error('Unable to update product status:', error);
+        alert('Unable to update product: ' + error.message);
+        button.disabled = false;
+        button.textContent = product.is_active
+            ? 'Deactivate'
+            : 'Activate';
+    }
 }
 
 async function deleteProduct(product, button) {
@@ -638,7 +699,8 @@ async function deleteProduct(product, button) {
             );
         }
 
-        await loadProducts();
+        products = products.filter(item => item.id !== product.id);
+        renderProducts();
         await loadMonthlyPrices();
     } catch (error) {
         console.error('Product delete error:', error);
@@ -656,4 +718,3 @@ monthlyPriceMonth.addEventListener('change', () => {
 });
 saveMonthlyPricesButton.addEventListener('click', saveMonthlyPrices);
 lockMonthlyPricesButton.addEventListener('click', lockMonthlyPrices);
-loadProducts();

@@ -18,6 +18,10 @@ const customersWithBalance =
     document.getElementById('customersWithBalance');
 const paymentCustomerPanel =
     document.getElementById('paymentCustomerPanel');
+const paymentAccountDialog =
+    document.getElementById('paymentAccountDialog');
+const closePaymentAccountButton =
+    document.getElementById('closePaymentAccountButton');
 const paymentCustomerTitle =
     document.getElementById('paymentCustomerTitle');
 const paymentCustomerContact =
@@ -47,6 +51,7 @@ const navLinks = document.querySelectorAll('.nav-link');
 
 let paymentCustomers = [];
 let selectedCustomerId = null;
+let isAccountActionInProgress = false;
 
 function formatCurrency(value) {
     return new Intl.NumberFormat('en-IN', {
@@ -102,6 +107,9 @@ function formatAccountBalance(value) {
 
 function renderSelectedCustomer(customer) {
     if (!customer) {
+        if (paymentAccountDialog.open) {
+            paymentAccountDialog.close();
+        }
         paymentCustomerPanel.style.display = 'none';
         selectedCustomerId = null;
         return;
@@ -127,6 +135,9 @@ function renderSelectedCustomer(customer) {
         formatCurrency(customer.total_billed);
     paymentCustomerTotalPaid.textContent =
         formatCurrency(customer.total_paid);
+    if (!paymentAccountDialog.open) {
+        paymentAccountDialog.showModal();
+    }
 }
 
 function renderPaymentOverview(customers) {
@@ -325,20 +336,45 @@ function renderPaymentHistory(entries) {
 
 async function loadPaymentHistory() {
     if (!selectedCustomerId) {
-        return;
+        return false;
     }
 
+    const customerId = selectedCustomerId;
     paymentHistoryBody.innerHTML =
         '<tr><td colspan="7">Loading payment history…</td></tr>';
     try {
         const { data, error } = await supabase.rpc(
             'get_customer_payment_history',
-            { p_customer_id: selectedCustomerId }
+            { p_customer_id: customerId }
         );
         if (error) {
             throw error;
         }
-        renderPaymentHistory(data || []);
+
+        if (String(selectedCustomerId) !== String(customerId)) {
+            return false;
+        }
+
+        const entries = data || [];
+        renderPaymentHistory(entries);
+        const customer = paymentCustomers.find(
+            item => String(item.customer_id) === String(customerId)
+        );
+        if (customer) {
+            const netPaidCents = entries.reduce((total, entry) => {
+                const amount = Math.round((Number(entry.amount) || 0) * 100);
+                return total + (
+                    entry.entry_type === 'payment' ? amount : -amount
+                );
+            }, 0);
+            customer.total_paid = netPaidCents / 100;
+            customer.balance_due =
+                (Math.round((Number(customer.total_billed) || 0) * 100) -
+                    netPaidCents) / 100;
+            renderPaymentOverview(paymentCustomers);
+            renderSelectedCustomer(customer);
+        }
+        return true;
     } catch (error) {
         console.error('Unable to load payment history:', error);
         paymentHistoryBody.innerHTML =
@@ -347,6 +383,7 @@ async function loadPaymentHistory() {
             `Unable to load payment history: ${error.message}`,
             'error'
         );
+        return false;
     }
 }
 
@@ -371,10 +408,13 @@ async function savePayment(event) {
         return;
     }
 
+    const customerId = selectedCustomerId;
+    isAccountActionInProgress = true;
     recordPaymentButton.disabled = true;
+    closePaymentAccountButton.disabled = true;
     try {
         const { error } = await supabase.rpc('record_customer_payment', {
-            p_customer_id: selectedCustomerId,
+            p_customer_id: customerId,
             p_amount: amount,
             p_payment_date: paymentDate.value,
             p_payment_method: paymentMethod.value,
@@ -389,8 +429,9 @@ async function savePayment(event) {
         paymentReference.value = '';
         paymentNote.value = '';
         setPaymentsMessage('Payment recorded.', 'success');
-        await loadPaymentOverview();
-        await loadPaymentHistory();
+        if (!(await loadPaymentHistory())) {
+            await loadPaymentOverview();
+        }
     } catch (error) {
         console.error('Unable to record customer payment:', error);
         setPaymentsMessage(
@@ -398,7 +439,9 @@ async function savePayment(event) {
             'error'
         );
     } finally {
+        isAccountActionInProgress = false;
         recordPaymentButton.disabled = false;
+        closePaymentAccountButton.disabled = false;
     }
 }
 
@@ -419,6 +462,9 @@ async function reversePayment(entry, remaining, button) {
     }
 
     button.disabled = true;
+    isAccountActionInProgress = true;
+    recordPaymentButton.disabled = true;
+    closePaymentAccountButton.disabled = true;
     try {
         const { error } = await supabase.rpc('reverse_customer_payment', {
             p_payment_id: entry.entry_id,
@@ -430,15 +476,20 @@ async function reversePayment(entry, remaining, button) {
         }
 
         setPaymentsMessage('Payment reversal recorded in the history.', 'success');
-        await loadPaymentOverview();
-        await loadPaymentHistory();
+        if (!(await loadPaymentHistory())) {
+            await loadPaymentOverview();
+        }
     } catch (error) {
         console.error('Unable to reverse customer payment:', error);
         setPaymentsMessage(
             `Unable to reverse payment: ${error.message}`,
             'error'
         );
+    } finally {
+        isAccountActionInProgress = false;
         button.disabled = false;
+        recordPaymentButton.disabled = false;
+        closePaymentAccountButton.disabled = false;
     }
 }
 
@@ -454,3 +505,19 @@ paymentsNavLink.addEventListener('click', async event => {
 
 paymentForm.addEventListener('submit', savePayment);
 paymentDate.value = getBusinessDate();
+
+closePaymentAccountButton.addEventListener(
+    'click',
+    () => paymentAccountDialog.close()
+);
+paymentAccountDialog.addEventListener('cancel', event => {
+    if (isAccountActionInProgress) {
+        event.preventDefault();
+    }
+});
+paymentAccountDialog.addEventListener('close', () => {
+    paymentCustomerPanel.style.display = 'none';
+    selectedCustomerId = null;
+    paymentForm.reset();
+    paymentDate.value = getBusinessDate();
+});

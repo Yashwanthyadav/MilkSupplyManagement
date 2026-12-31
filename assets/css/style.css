@@ -67,10 +67,43 @@ body {
     transition: 0.2s;
 }
 
-.nav-link:hover,
+.nav-link:not([aria-disabled="true"]):hover,
 .nav-link.active {
     background: #29466f;
     color: white;
+}
+
+.nav-link[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+html[data-initial-section] .welcome-section,
+html[data-initial-section] .stats-grid,
+html[data-initial-section] .content-grid {
+    display: none !important;
+}
+
+html[data-initial-section="customers"] #customersSection,
+html[data-initial-section="products"] #productsSection,
+html[data-initial-section="billing"] #billingSection,
+html[data-initial-section="payments"] #paymentsSection {
+    display: block !important;
+}
+
+html[data-initial-section] #dashboardNavLink {
+    background: transparent;
+    color: #c7d2e3;
+    border-left: 0;
+}
+
+html[data-initial-section="customers"] #customersNavLink,
+html[data-initial-section="products"] #productsNavLink,
+html[data-initial-section="billing"] #billingNavLink,
+html[data-initial-section="payments"] #paymentsNavLink {
+    background: #29466f;
+    color: white;
+    border-left: 3px solid #5bd6a0;
 }
 
 .nav-link.active {
@@ -318,6 +351,11 @@ td {
 .pending {
     color: #b47719;
     background: #fff4df;
+}
+
+.skipped {
+    color: #657187;
+    background: #edf0f5;
 }
 
 /* QUICK ACTIONS */

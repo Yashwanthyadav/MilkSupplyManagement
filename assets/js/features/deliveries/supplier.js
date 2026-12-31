@@ -96,12 +96,10 @@ function renderDeliveries(deliveries) {
     });
 }
 
-async function loadDeliveries(clearMessage = true) {
+async function loadDeliveries() {
     deliveryRows.innerHTML =
         '<tr><td colspan="5">Loading today’s deliveries…</td></tr>';
-    if (clearMessage) {
-        deliveryMessage.textContent = '';
-    }
+    deliveryMessage.textContent = '';
 
     try {
         renderDeliveries(await fetchTodayDeliveries());
@@ -143,10 +141,16 @@ async function updateStatus(
             delivery.product_id,
             status
         );
-        await loadDeliveries(false);
-        if (deliveryMessage.classList.contains('error')) {
-            return;
-        }
+        delivery.status = status;
+        const row = deliveredButton.closest('tr');
+        const statusBadge = row.querySelector('.delivery-status');
+        statusBadge.className = `delivery-status ${status}`;
+        statusBadge.textContent =
+            status.charAt(0).toUpperCase() + status.slice(1);
+        const locked = document.createElement('small');
+        locked.className = 'delivery-locked-note';
+        locked.textContent = 'Contact the owner for a correction.';
+        row.cells[4].replaceChildren(locked);
         deliveryMessage.textContent = 'Delivery status saved.';
         deliveryMessage.className = 'delivery-message success';
     } catch (error) {

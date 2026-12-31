@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase.js';
 import {
     fetchProducts,
     fetchCustomers,
+    fetchCustomer,
     mergeCustomerRecords,
     saveCustomerProfile,
     updateCustomerStatus
@@ -19,6 +20,7 @@ const customersSection = document.getElementById('customersSection');
 const productsSection = document.getElementById('productsSection');
 const billingSection = document.getElementById('billingSection');
 const paymentsSection = document.getElementById('paymentsSection');
+const customerDialog = document.getElementById('customerDialog');
 const addCustomerButton = document.getElementById('addCustomerButton');
 const showCustomerFormButton =
     document.getElementById('showCustomerFormButton');
@@ -40,8 +42,12 @@ const addCustomerProductButton =
 const customerSearch = document.getElementById('customerSearch');
 const customersTableBody = document.getElementById('customersTableBody');
 const customerMessage = document.getElementById('customerMessage');
+const customerFormMessage =
+    document.getElementById('customerFormMessage');
 const saveCustomerButton = document.getElementById('saveCustomerButton');
 const cancelCustomerButton = document.getElementById('cancelCustomerButton');
+const closeCustomerDialogButton =
+    document.getElementById('closeCustomerDialogButton');
 const duplicateCustomersSection =
     document.getElementById('duplicateCustomersSection');
 const duplicateCustomersList =
@@ -54,11 +60,14 @@ const dashboardSections = [
 const navLinks = document.querySelectorAll('.nav-link');
 
 let customers = [];
+let customerCount = 0;
+let hasLoadedCustomers = false;
 let activeProductIds = new Set();
 let availableProducts = [];
 let isImportingCustomers = false;
 
 const customerFormView = createCustomerFormView({
+    customerDialog,
     customerForm,
     customerFormTitle: document.getElementById('customerFormTitle'),
     customerSerialNumber,
@@ -69,9 +78,10 @@ const customerFormView = createCustomerFormView({
     customerProducts,
     addCustomerPhoneButton,
     addCustomerProductButton,
-    customerMessage,
+    customerFormMessage,
     saveCustomerButton,
-    cancelCustomerButton
+    cancelCustomerButton,
+    closeCustomerDialogButton
 });
 
 const customerListView = createCustomerListView({
@@ -124,13 +134,16 @@ async function loadCustomers() {
 
         const result = await fetchCustomers(products);
         customers = result.customers;
+        customerCount = result.count ?? customers.length;
+        hasLoadedCustomers = true;
         document.getElementById('customerCount').textContent =
-            String(result.count ?? customers.length);
+            String(customerCount);
         customerListView.setCustomers(customers);
         return true;
     } catch (error) {
         console.error('Customer load error:', error);
         customers = [];
+        hasLoadedCustomers = false;
         if (!productsLoaded) {
             availableProducts = [];
             activeProductIds = new Set();
@@ -258,7 +271,9 @@ customersNavLink.addEventListener('click', async (event) => {
 
 showCustomerFormButton.addEventListener('click', async () => {
     showCustomersPage();
-    await loadCustomers();
+    if (!hasLoadedCustomers) {
+        await loadCustomers();
+    }
     openCustomerForm();
 });
 
@@ -295,7 +310,9 @@ customerImportFile.addEventListener('change', async () => {
 
 addCustomerButton.addEventListener('click', async () => {
     showCustomersPage();
-    await loadCustomers();
+    if (!hasLoadedCustomers) {
+        await loadCustomers();
+    }
     openCustomerForm();
 });
 
@@ -312,25 +329,25 @@ customerForm.addEventListener('submit', async (event) => {
     const editingCustomerId = customerFormView.getEditingCustomerId();
 
     if (!name || phones.length === 0) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'Enter a customer name and at least one phone number.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
     const normalizedPhones = phones.map(normalizePhone);
 
     if (normalizedPhones.some(phone => phone.length !== 10)) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'Enter each phone number as 10 digits, optionally prefixed with +91.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
     if (new Set(normalizedPhones).size !== normalizedPhones.length) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'This customer has the same phone number more than once.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
@@ -347,9 +364,9 @@ customerForm.addEventListener('submit', async (event) => {
     });
 
     if (existingPhoneOwner) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'A phone number already belongs to another customer. Merge those records or use a different number.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
@@ -359,9 +376,9 @@ customerForm.addEventListener('submit', async (event) => {
     );
 
     if (hasIncompleteAssignment) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'Select a product and enter its daily quantity, or leave both fields empty.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
@@ -385,9 +402,9 @@ customerForm.addEventListener('submit', async (event) => {
     );
 
     if (unavailableAssignment) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'Only active products from Manage Products can be newly assigned.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
@@ -395,29 +412,29 @@ customerForm.addEventListener('submit', async (event) => {
         !Number.isFinite(assignment.dailyQuantity) ||
         assignment.dailyQuantity <= 0
     )) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'Enter a positive daily quantity for every selected product.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
     if (new Set(productAssignments.map(item => item.productId)).size !==
         productAssignments.length) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'Select each product only once for this customer.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
     if (isActive && productAssignments.length === 0) {
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'Assign at least one product with a positive daily quantity before activating this customer.';
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
         return;
     }
 
     customerFormView.setSaving(true);
-    customerMessage.textContent = '';
+    customerFormMessage.textContent = '';
 
     try {
         const { data: sessionData, error: sessionError } =
@@ -432,7 +449,7 @@ customerForm.addEventListener('submit', async (event) => {
             return;
         }
 
-        await saveCustomerProfile({
+        const savedCustomerId = await saveCustomerProfile({
             customerId: editingCustomerId,
             name,
             phones,
@@ -441,17 +458,49 @@ customerForm.addEventListener('submit', async (event) => {
             productAssignments
         });
 
+        let savedCustomer;
+        try {
+            savedCustomer = await fetchCustomer(
+                savedCustomerId,
+                availableProducts
+            );
+            if (!savedCustomer) {
+                throw new Error('The saved customer could not be found.');
+            }
+        } catch (error) {
+            customerMessage.textContent =
+                'Customer was saved, but the list could not be refreshed: ' +
+                error.message;
+            customerMessage.style.color = '#8a5b00';
+            customerFormView.close();
+            return;
+        }
+
+        const existingIndex = customers.findIndex(
+            customer => customer.id === savedCustomer.id
+        );
+        if (existingIndex === -1) {
+            customers.push(savedCustomer);
+            customerCount += 1;
+        } else {
+            customers[existingIndex] = savedCustomer;
+        }
+        customers.sort((first, second) =>
+            first.name.localeCompare(second.name)
+        );
+        customerListView.setCustomers(customers);
+        document.getElementById('customerCount').textContent =
+            String(customerCount);
         customerMessage.textContent = editingCustomerId
             ? 'Customer updated successfully.'
             : 'Customer added successfully.';
         customerMessage.style.color = 'green';
         customerFormView.close();
-        await loadCustomers();
     } catch (error) {
         console.error('Customer save error:', error);
-        customerMessage.textContent =
+        customerFormMessage.textContent =
             'Unable to save customer: ' + error.message;
-        customerMessage.style.color = 'red';
+        customerFormMessage.style.color = 'red';
     } finally {
         customerFormView.setSaving(false);
     }
@@ -503,11 +552,12 @@ async function changeCustomerStatus(customer, newStatus, button) {
 
     try {
         await updateCustomerStatus(customer.id, newStatus);
+        customer.is_active = newStatus;
+        customerListView.setCustomers(customers);
         customerMessage.textContent = newStatus
             ? 'Customer reactivated.'
             : 'Customer deactivated.';
         customerMessage.style.color = 'green';
-        await loadCustomers();
     } catch (error) {
         console.error('Customer status update error:', error);
         customerMessage.textContent =

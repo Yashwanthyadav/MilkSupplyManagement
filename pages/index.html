@@ -8,6 +8,14 @@
 
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/management.css">
+    <script>
+        (() => {
+            const section = window.location.hash.slice(1);
+            if (['customers', 'products', 'billing', 'payments'].includes(section)) {
+                document.documentElement.dataset.initialSection = section;
+            }
+        })();
+    </script>
 </head>
 
 <body>
@@ -117,17 +125,19 @@
                         <span>Today's Milk Supply</span>
                         <span class="stat-icon green">🥛</span>
                     </div>
-                    <h2>85.5 L</h2>
-                    <small>Total quantity delivered</small>
+                    <h2 id="todaySupply">—</h2>
+                    <small>Today's delivered quantity</small>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-top">
-                        <span>Today's Revenue</span>
+                        <span>Today's Delivery Value</span>
                         <span class="stat-icon orange">₹</span>
                     </div>
-                    <h2>₹2,565</h2>
-                    <small>Illustrative daily revenue</small>
+                    <h2 id="todayRevenue">—</h2>
+                    <small id="todayRevenueDescription">
+                        Value of today’s delivered items at locked monthly rates.
+                    </small>
                 </div>
 
                 <div class="stat-card">
@@ -135,8 +145,10 @@
                         <span>Pending Payments</span>
                         <span class="stat-icon red">⏳</span>
                     </div>
-                    <h2>₹12,500</h2>
-                    <small>Outstanding balance</small>
+                    <h2 id="pendingPaymentTotal">—</h2>
+                    <small id="pendingPaymentDescription">
+                        Outstanding customer balances
+                    </small>
                 </div>
 
             </section>
@@ -150,7 +162,8 @@
                             <h3>Recent Deliveries</h3>
                             <p>Latest milk supply activity</p>
                         </div>
-                        <button class="view-btn">View All</button>
+                        <button type="button" class="view-btn"
+                            id="viewAllDeliveriesButton">View All</button>
                     </div>
 
                     <div class="table-wrapper">
@@ -158,25 +171,14 @@
                             <thead>
                                 <tr>
                                     <th>Customer</th>
+                                    <th>Product</th>
                                     <th>Quantity</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody id="deliveryTable">
                                 <tr>
-                                    <td>Ramesh Kumar</td>
-                                    <td>1 L</td>
-                                    <td><span class="status delivered">Delivered</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Suresh Rao</td>
-                                    <td>2 L</td>
-                                    <td><span class="status delivered">Delivered</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Priya Sharma</td>
-                                    <td>0.5 L</td>
-                                    <td><span class="status pending">Pending</span></td>
+                                    <td colspan="4">Loading today’s deliveries…</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -195,15 +197,17 @@
                         <span>👤</span> Add Customer
                     </button>
 
-                    <button class="action-btn" data-action="delivery">
+                    <button type="button" class="action-btn"
+                        data-action="delivery">
                         <span>🥛</span> Record Delivery
                     </button>
 
-                    <button class="action-btn" data-action="bill">
+                    <button type="button" class="action-btn" data-action="bill">
                         <span>🧾</span> Generate Monthly Bill
                     </button>
 
-                    <button class="action-btn" data-action="payment">
+                    <button type="button" class="action-btn"
+                        data-action="payment">
                         <span>💰</span> Record Payment
                     </button>
                 </div>
@@ -246,62 +250,82 @@
                             placeholder="Search by name, phone, or address">
                     </div>
 
-                    <form id="customerForm" style="display: none;">
-                        <h3 id="customerFormTitle">Add New Customer</h3>
-
-                        <div>
-                            <label for="customerSerialNumber">Customer Serial No.</label>
-                            <input type="text" id="customerSerialNumber"
-                                value="Assigned after saving" readonly>
-                        </div>
-
-                        <div class="customer-status-field">
-                            <label for="customerIsActive">Customer status</label>
-                            <label class="customer-status-toggle">
-                                <input type="checkbox" id="customerIsActive">
-                                Active
-                            </label>
-                        </div>
-
-                        <div>
-                            <label for="customerName">Customer Name *</label>
-                            <input type="text" id="customerName"
-                                placeholder="Enter customer name" required>
-                        </div>
-
-                        <div class="customer-field-group">
-                            <label>Phone Numbers *</label>
-                            <div id="customerPhones"></div>
-                            <button type="button" id="addCustomerPhoneButton">
-                                + Add Phone Number
+                    <dialog id="customerDialog"
+                        class="management-dialog customer-management-dialog"
+                        aria-labelledby="customerFormTitle">
+                        <div class="management-dialog-header">
+                            <div>
+                                <h3 id="customerFormTitle">Add New Customer</h3>
+                                <p>
+                                    Manage the customer profile, delivery contacts,
+                                    and daily product quantities.
+                                </p>
+                            </div>
+                            <button type="button" id="closeCustomerDialogButton"
+                                class="dialog-close-button" aria-label="Close dialog">
+                                &times;
                             </button>
                         </div>
 
-                        <div class="customer-field-group customer-address-field">
-                            <label>Delivery Addresses</label>
-                            <div id="customerAddresses"></div>
-                        </div>
+                        <form id="customerForm">
+                            <div>
+                                <label for="customerSerialNumber">
+                                    Customer Serial No.
+                                </label>
+                                <input type="text" id="customerSerialNumber"
+                                    value="Assigned after saving" readonly>
+                            </div>
 
-                        <div class="customer-field-group">
-                            <label>Products and daily quantity</label>
-                            <div id="customerProducts"></div>
-                            <button type="button" id="addCustomerProductButton">
-                                + Add Product
-                            </button>
-                            <small class="customer-field-hint">
-                                Choose from active products in Manage Products and enter the daily quantity in that product's unit.
-                            </small>
-                        </div>
+                            <div class="customer-status-field">
+                                <label for="customerIsActive">Customer status</label>
+                                <label class="customer-status-toggle">
+                                    <input type="checkbox" id="customerIsActive">
+                                    Active
+                                </label>
+                            </div>
 
-                        <button type="submit" id="saveCustomerButton">
-                            Save Customer
-                        </button>
+                            <div>
+                                <label for="customerName">Customer Name *</label>
+                                <input type="text" id="customerName"
+                                    placeholder="Enter customer name" required>
+                            </div>
 
-                        <button type="button" id="cancelCustomerButton">
-                            Cancel
-                        </button>
+                            <div class="customer-field-group">
+                                <label>Phone Numbers *</label>
+                                <div id="customerPhones"></div>
+                                <button type="button" id="addCustomerPhoneButton">
+                                    + Add Phone Number
+                                </button>
+                            </div>
 
-                    </form>
+                            <div class="customer-field-group customer-address-field">
+                                <label>Delivery Addresses</label>
+                                <div id="customerAddresses"></div>
+                            </div>
+
+                            <div class="customer-field-group">
+                                <label>Products and daily quantity</label>
+                                <div id="customerProducts"></div>
+                                <button type="button" id="addCustomerProductButton">
+                                    + Add Product
+                                </button>
+                                <small class="customer-field-hint">
+                                    Choose from active products in Manage Products and enter the daily quantity in that product's unit.
+                                </small>
+                            </div>
+
+                            <div class="management-dialog-actions">
+                                <button type="button" id="cancelCustomerButton">
+                                    Cancel
+                                </button>
+                                <button type="submit" id="saveCustomerButton">
+                                    Save Customer
+                                </button>
+                            </div>
+                        </form>
+                        <p id="customerFormMessage" class="modal-form-message"
+                            role="status" aria-live="polite"></p>
+                    </dialog>
 
                     <p id="customerMessage" role="status" aria-live="polite"></p>
 
@@ -347,36 +371,53 @@
                         </button>
                     </div>
 
-                    <!-- PRODUCT FORM -->
-                    <form id="productForm" style="display: none;">
+                    <p id="productFeedback" class="billing-message product-feedback"
+                        role="status" aria-live="polite"></p>
 
-                        <h3 id="productFormTitle">Add New Product</h3>
+                    <dialog id="productDialog" class="management-dialog"
+                        aria-labelledby="productFormTitle">
+                        <div class="management-dialog-header">
+                            <div>
+                                <h3 id="productFormTitle">Add New Product</h3>
+                                <p id="productDialogDescription">
+                                    Add a product to your catalogue.
+                                </p>
+                            </div>
+                            <button type="button" id="closeProductDialogButton"
+                                class="dialog-close-button" aria-label="Close dialog">
+                                &times;
+                            </button>
+                        </div>
 
-                        <label for="productName">Product Name *</label>
-                        <input type="text" id="productName" placeholder="Example: Milk" required>
+                        <form id="productForm">
+                            <label for="productName">Product Name *</label>
+                            <input type="text" id="productName"
+                                placeholder="Example: Milk" required>
 
-                        <label for="productUnit">Measurement Unit *</label>
-                        <select id="productUnit" required>
-                            <option value="litre">Litre</option>
-                            <option value="kg">Kg</option>
-                            <option value="piece">Piece</option>
-                            <option value="pack">Pack</option>
-                        </select>
+                            <label for="productUnit">Measurement Unit *</label>
+                            <select id="productUnit" required>
+                                <option value="litre">Litre</option>
+                                <option value="kg">Kg</option>
+                                <option value="piece">Piece</option>
+                                <option value="pack">Pack</option>
+                            </select>
 
-                        <label for="productPrice">Standard Price (₹) *</label>
-                        <input type="number" id="productPrice" min="0" step="0.01" placeholder="Example: 60" required>
+                            <label for="productPrice">Standard Price (₹) *</label>
+                            <input type="number" id="productPrice" min="0"
+                                step="0.01" placeholder="Example: 60" required>
 
-                        <button type="submit" id="saveProductButton">
-                            Save Product
-                        </button>
+                            <div class="management-dialog-actions">
+                                <button type="button" id="cancelProductButton">
+                                    Cancel
+                                </button>
+                                <button type="submit" id="saveProductButton">
+                                    Save Product
+                                </button>
+                            </div>
 
-                        <button type="button" id="cancelProductButton">
-                            Cancel
-                        </button>
-
-                        <p id="productMessage"></p>
-
-                    </form>
+                            <p id="productMessage"></p>
+                        </form>
+                    </dialog>
 
                     <!-- PRODUCT LIST -->
                     <div class="management-table-card product-table-card">
@@ -630,78 +671,86 @@
                         </table>
                     </div>
 
-                    <section id="paymentCustomerPanel" class="payment-customer-panel"
-                        style="display: none;">
-                        <div class="billing-section-heading">
-                            <div>
-                                <h4 id="paymentCustomerTitle">Customer account</h4>
-                                <p id="paymentCustomerContact"></p>
+                    <dialog id="paymentAccountDialog"
+                        class="management-dialog payment-account-dialog"
+                        aria-labelledby="paymentCustomerTitle">
+                        <section id="paymentCustomerPanel" class="payment-customer-panel"
+                            style="display: none;">
+                            <div class="billing-section-heading">
+                                <div>
+                                    <h4 id="paymentCustomerTitle">Customer account</h4>
+                                    <p id="paymentCustomerContact"></p>
+                                </div>
+                                <div class="payment-account-totals">
+                                    <span>Balance due / credit</span>
+                                    <strong id="paymentCustomerBalance">₹0.00</strong>
+                                </div>
+                                <button type="button" id="closePaymentAccountButton"
+                                    class="dialog-close-button">
+                                    Close
+                                </button>
                             </div>
-                            <div class="payment-account-totals">
-                                <span>Balance due / credit</span>
-                                <strong id="paymentCustomerBalance">₹0.00</strong>
+
+                            <div class="payment-account-summary">
+                                <span>Total billed: <strong id="paymentCustomerTotalBilled">₹0.00</strong></span>
+                                <span>Net payments: <strong id="paymentCustomerTotalPaid">₹0.00</strong></span>
                             </div>
-                        </div>
 
-                        <div class="payment-account-summary">
-                            <span>Total billed: <strong id="paymentCustomerTotalBilled">₹0.00</strong></span>
-                            <span>Net payments: <strong id="paymentCustomerTotalPaid">₹0.00</strong></span>
-                        </div>
+                            <form id="paymentForm" class="payment-form">
+                                <h4>Record a payment</h4>
+                                <label for="paymentAmount">Amount (₹) *</label>
+                                <input id="paymentAmount" type="number" min="0.01"
+                                    step="0.01" required>
 
-                        <form id="paymentForm" class="payment-form">
-                            <h4>Record a payment</h4>
-                            <label for="paymentAmount">Amount (₹) *</label>
-                            <input id="paymentAmount" type="number" min="0.01"
-                                step="0.01" required>
+                                <label for="paymentDate">Payment date *</label>
+                                <input id="paymentDate" type="date" required>
 
-                            <label for="paymentDate">Payment date *</label>
-                            <input id="paymentDate" type="date" required>
+                                <label for="paymentMethod">Method *</label>
+                                <select id="paymentMethod" required>
+                                    <option value="cash">Cash</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="bank_transfer">Bank transfer</option>
+                                    <option value="cheque">Cheque</option>
+                                    <option value="other">Other</option>
+                                </select>
 
-                            <label for="paymentMethod">Method *</label>
-                            <select id="paymentMethod" required>
-                                <option value="cash">Cash</option>
-                                <option value="upi">UPI</option>
-                                <option value="bank_transfer">Bank transfer</option>
-                                <option value="cheque">Cheque</option>
-                                <option value="other">Other</option>
-                            </select>
+                                <label for="paymentReference">Transaction/reference ID</label>
+                                <input id="paymentReference" type="text" maxlength="200">
 
-                            <label for="paymentReference">Transaction/reference ID</label>
-                            <input id="paymentReference" type="text" maxlength="200">
+                                <label for="paymentNote">Note</label>
+                                <textarea id="paymentNote" maxlength="1000"></textarea>
 
-                            <label for="paymentNote">Note</label>
-                            <textarea id="paymentNote" maxlength="1000"></textarea>
+                                <button type="submit" id="recordPaymentButton">
+                                    Save payment
+                                </button>
+                            </form>
 
-                            <button type="submit" id="recordPaymentButton">
-                                Save payment
-                            </button>
-                        </form>
-
-                        <div class="billing-section-heading">
-                            <div>
-                                <h4>Payment history</h4>
-                                <p>Reversals are retained in the history and update the carried-forward balance.</p>
+                            <div class="billing-section-heading">
+                                <div>
+                                    <h4>Payment history</h4>
+                                    <p>Reversals are retained in the history and update the carried-forward balance.</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="table-wrapper">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Entry</th>
-                                        <th>Amount</th>
-                                        <th>Method</th>
-                                        <th>Reference</th>
-                                        <th>Note</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="paymentHistoryBody">
-                                    <tr><td colspan="7">Select a customer account to load payment history.</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Entry</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Reference</th>
+                                            <th>Note</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="paymentHistoryBody">
+                                        <tr><td colspan="7">Select a customer account to load payment history.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </dialog>
                 </div>
             </section>
 

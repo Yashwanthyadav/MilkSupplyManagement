@@ -99,12 +99,10 @@ function renderDeliveries(deliveries) {
     });
 }
 
-async function loadDeliveries(clearMessage = true) {
+async function loadDeliveries() {
     deliveryRows.innerHTML =
         '<tr><td colspan="5">Loading today’s deliveries…</td></tr>';
-    if (clearMessage) {
-        deliveryMessage.textContent = '';
-    }
+    deliveryMessage.textContent = '';
 
     try {
         renderDeliveries(await fetchTodayDeliveries());
@@ -142,10 +140,14 @@ async function updateStatus(delivery, statusSelect, updateButton) {
             delivery.product_id,
             nextStatus
         );
-        await loadDeliveries(false);
-        if (deliveryMessage.classList.contains('error')) {
-            return;
-        }
+        delivery.status = nextStatus;
+        const statusBadge = updateButton.closest('tr')
+            .querySelector('.delivery-status');
+        statusBadge.className = `delivery-status ${nextStatus}`;
+        statusBadge.textContent =
+            nextStatus.charAt(0).toUpperCase() + nextStatus.slice(1);
+        statusSelect.value = nextStatus;
+        updateButton.disabled = true;
         deliveryMessage.textContent = 'Owner correction saved.';
         deliveryMessage.className = 'delivery-message success';
     } catch (error) {

@@ -3,6 +3,7 @@ import { formatCustomerSerialNumber } from './utils.js';
 const MAX_CUSTOMER_PHONES = 2;
 
 export function createCustomerFormView({
+    customerDialog,
     customerForm,
     customerFormTitle,
     customerSerialNumber,
@@ -13,9 +14,10 @@ export function createCustomerFormView({
     customerProducts,
     addCustomerPhoneButton,
     addCustomerProductButton,
-    customerMessage,
+    customerFormMessage,
     saveCustomerButton,
-    cancelCustomerButton
+    cancelCustomerButton,
+    closeCustomerDialogButton
 }) {
     let editingCustomerId = null;
     let products = [];
@@ -264,15 +266,20 @@ export function createCustomerFormView({
                 : []
         );
 
-        customerMessage.textContent = '';
-        customerForm.style.display = 'grid';
-        customerForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        customerFormMessage.textContent = '';
+        customerFormMessage.style.color = '';
+        customerDialog.showModal();
+        customerNameInput.focus();
     }
 
     function close() {
+        if (customerDialog.open) {
+            customerDialog.close();
+        }
         customerForm.reset();
         customerSerialNumber.value = 'Assigned after saving';
-        customerForm.style.display = 'none';
+        customerFormMessage.textContent = '';
+        customerFormMessage.style.color = '';
         editingCustomerId = null;
     }
 
@@ -296,6 +303,8 @@ export function createCustomerFormView({
 
     function setSaving(isSaving) {
         saveCustomerButton.disabled = isSaving;
+        cancelCustomerButton.disabled = isSaving;
+        closeCustomerDialogButton.disabled = isSaving;
         saveCustomerButton.textContent = isSaving
             ? editingCustomerId ? 'Updating...' : 'Saving...'
             : editingCustomerId ? 'Update Customer' : 'Save Customer';
@@ -322,7 +331,20 @@ export function createCustomerFormView({
 
     cancelCustomerButton.addEventListener('click', () => {
         close();
-        customerMessage.textContent = '';
+    });
+
+    closeCustomerDialogButton.addEventListener('click', close);
+    customerDialog.addEventListener('cancel', event => {
+        if (saveCustomerButton.disabled) {
+            event.preventDefault();
+            return;
+        }
+        customerFormMessage.textContent = '';
+    });
+    customerDialog.addEventListener('close', () => {
+        customerForm.reset();
+        customerSerialNumber.value = 'Assigned after saving';
+        editingCustomerId = null;
     });
 
     return {

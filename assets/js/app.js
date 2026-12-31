@@ -1,62 +1,56 @@
 
-// DISPLAY CURRENT DATE
+import { getBusinessDate } from './features/deliveries/data.js';
 
 const dateElement = document.getElementById("currentDate");
-
-const today = new Date();
-
-dateElement.textContent = today.toLocaleDateString("en-IN", {
+const [year, month, day] = getBusinessDate().split('-').map(Number);
+dateElement.textContent = new Intl.DateTimeFormat("en-IN", {
     day: "2-digit",
     month: "short",
-    year: "numeric"
+    year: "numeric",
+    timeZone: "UTC"
+}).format(new Date(Date.UTC(year, month - 1, day)));
+
+const ownerDeliveriesPage = "./owner-deliveries.html";
+const deliveryViewAllButton = document.getElementById(
+    "viewAllDeliveriesButton"
+);
+deliveryViewAllButton.addEventListener("click", () => {
+    window.location.assign(ownerDeliveriesPage);
 });
 
-
-// QUICK ACTION BUTTONS
+const dashboardSectionLinks = {
+    "#dashboard": "dashboardNavLink",
+    "#customers": "customersNavLink",
+    "#products": "productsNavLink",
+    "#billing": "billingNavLink",
+    "#payments": "paymentsNavLink"
+};
+window.addEventListener("DOMContentLoaded", () => {
+    const navLinkId = dashboardSectionLinks[window.location.hash];
+    if (navLinkId) {
+        document.getElementById(navLinkId).click();
+        document.documentElement.removeAttribute("data-initial-section");
+    }
+});
 
 const actionButtons = document.querySelectorAll(".action-btn");
-
 actionButtons.forEach(button => {
-
     button.addEventListener("click", () => {
-
         const action = button.dataset.action;
-
-        if (!action) {
-            return;
-        }
-
         if (action === "bill") {
             document.getElementById("billingNavLink").click();
-            return;
-        }
-
-        if (action === "payment") {
+        } else if (action === "payment") {
             document.getElementById("paymentsNavLink").click();
-            return;
+        } else if (action === "delivery") {
+            window.location.assign(ownerDeliveriesPage);
         }
-
-        const messages = {
-            customer: "Customer management module will be developed next.",
-            delivery: "Daily delivery module will be developed next."
-        };
-
-        alert(messages[action]);
-
     });
-
 });
 
-
 // NOTIFICATION BUTTON
-
 const notificationButton = document.querySelector(".notification-btn");
-
 notificationButton.addEventListener("click", () => {
     alert("Your notification centre will be developed in a later module.");
 });
-
-
-// INITIAL APPLICATION MESSAGE
 
 console.log("MilkFlow application loaded successfully!");
