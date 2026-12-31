@@ -45,7 +45,7 @@
                     <span>🧾</span> Monthly Bills
                 </a>
 
-                <a href="#" class="nav-link">
+                <a href="#" class="nav-link" id="paymentsNavLink">
                     <span>₹</span> Payments
                 </a>
 
@@ -305,25 +305,27 @@
 
                     <p id="customerMessage" role="status" aria-live="polite"></p>
 
-                    <div class="table-wrapper">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Serial No.</th>
-                                    <th>Customer</th>
-                                    <th>Phone Numbers</th>
-                                    <th>Delivery Addresses</th>
-                                    <th>Products / Day</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="customersTableBody">
-                                <tr>
-                                    <td colspan="7">Open Customers to load records.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="management-table-card customer-table-card">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Serial No.</th>
+                                        <th>Customer</th>
+                                        <th>Phone Numbers</th>
+                                        <th>Delivery Addresses</th>
+                                        <th>Products / Day</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTableBody">
+                                    <tr>
+                                        <td colspan="7">Open Customers to load records.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -377,26 +379,67 @@
                     </form>
 
                     <!-- PRODUCT LIST -->
-                    <div class="table-wrapper">
+                    <div class="management-table-card product-table-card">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Unit</th>
+                                        <th>Standard Price</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody">
+                                    <tr>
+                                        <td colspan="5">Loading products...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Product</th>
-                                    <th>Unit</th>
-                                    <th>Standard Price</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
+                    <div class="monthly-pricing-panel">
+                        <div class="billing-section-heading">
+                            <div>
+                                <h4>Monthly pricing</h4>
+                                <p>Choose a month, set its prices here, then lock them before reviewing bills.</p>
+                            </div>
+                            <span id="monthlyPricingLockStatus" class="billing-lock-status"></span>
+                        </div>
 
-                            <tbody id="productsTableBody">
-                                <tr>
-                                    <td colspan="5">Loading products...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="billing-month-picker">
+                            <label for="monthlyPriceMonth">Pricing month</label>
+                            <input type="month" id="monthlyPriceMonth">
+                        </div>
 
+                        <p id="monthlyPriceMessage" class="billing-message"
+                            role="status" aria-live="polite"></p>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Status</th>
+                                        <th>Unit price (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthlyPricesBody">
+                                    <tr><td colspan="3">Choose a month to load prices.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="billing-actions">
+                            <button type="button" id="saveMonthlyPricesButton">
+                                Save monthly prices
+                            </button>
+                            <button type="button" id="lockMonthlyPricesButton">
+                                Lock prices for this month
+                            </button>
+                        </div>
                     </div>
 
                 </div>
@@ -408,7 +451,7 @@
                     <div class="panel-header">
                         <div>
                             <h3>Monthly Bills</h3>
-                            <p>Set and lock this month’s product prices, then review delivered quantities.</p>
+                            <p>Review delivery-based bills after setting and locking prices in Manage Products.</p>
                         </div>
                     </div>
 
@@ -420,76 +463,152 @@
                     <p id="billingMessage" class="billing-message"
                         role="status" aria-live="polite"></p>
 
-                    <div class="billing-section-heading">
+                    <div class="billing-workspace-grid">
+                        <section class="billing-module-card billing-preview-card"
+                            aria-labelledby="billingPreviewTitle">
+                            <div class="billing-section-heading billing-preview-heading">
+                                <div>
+                                    <h4 id="billingPreviewTitle">Bill preview</h4>
+                                    <p>Only Delivered quantities are charged. Generating all bills saves these totals to customer balances.</p>
+                                </div>
+                                <button type="button" id="generateAllCustomerBillsButton"
+                                    class="billing-print-button" disabled>
+                                    Generate &amp; print all bills
+                                </button>
+                            </div>
+
+                            <p id="billingCoverageMessage" class="billing-coverage"
+                                role="status" aria-live="polite"></p>
+
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Customer No.</th>
+                                            <th>Customer</th>
+                                            <th>Delivered totals by product</th>
+                                            <th>Pending / Skipped</th>
+                                            <th>Bill total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="billPreviewBody">
+                                        <tr><td colspan="5">Set and lock prices in Manage Products to view a bill preview.</td></tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="4"><b>Recorded delivered total</b></th>
+                                            <th id="billPreviewTotal">₹0.00</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section class="billing-module-card customer-bill-card"
+                            aria-labelledby="customerBillTitle">
+                            <div class="billing-section-heading customer-bill-heading">
+                                <div>
+                                    <h4 id="customerBillTitle">Customer bill details</h4>
+                                    <p>Choose a customer to review a preview. Only Generate &amp; print all bills posts monthly charges.</p>
+                                </div>
+                            </div>
+
+                            <div class="billing-customer-picker">
+                                <label for="billCustomerSelect">Select customer</label>
+                                <select id="billCustomerSelect" disabled>
+                                    <option value="">Lock prices in Manage Products to load customer bills.</option>
+                                </select>
+                            </div>
+
+                            <p id="selectedCustomerBillSummary" class="billing-customer-summary"
+                                role="status" aria-live="polite">
+                                Select a customer to preview their bill.
+                            </p>
+
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Products / quantities</th>
+                                            <th>Delivery status</th>
+                                            <th>Amounts by product</th>
+                                            <th>Day total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customerBillDetailsBody">
+                                        <tr><td colspan="5">Select a customer to view daily bill details.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <button type="button" id="printCustomerBillButton"
+                                class="billing-print-button" disabled>
+                                Print customer preview
+                            </button>
+                        </section>
+
+                        <section class="billing-module-card pending-review-card"
+                            aria-labelledby="pendingReviewTitle">
+                            <div class="billing-section-heading pending-review-heading">
+                                <div>
+                                    <h4 id="pendingReviewTitle">Pending delivery review</h4>
+                                    <p>Resolve each Pending item as Delivered or Skipped before finalizing a bill.</p>
+                                </div>
+                            </div>
+
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Customer</th>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th>Resolution</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pendingDeliveriesBody">
+                                        <tr><td colspan="5">Set and lock prices in Manage Products to review pending deliveries.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </section>
+
+            <section id="paymentsSection" style="display: none;">
+                <div class="panel payments-panel">
+                    <div class="panel-header">
                         <div>
-                            <h4>Monthly product prices</h4>
-                            <p>Catalog prices are suggestions until saved. Locking freezes the rates for this month.</p>
-                        </div>
-                        <span id="billingLockStatus" class="billing-lock-status"></span>
-                    </div>
-
-                    <div class="table-wrapper">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Product</th>
-                                    <th>Status</th>
-                                    <th>Unit price (₹)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="monthlyPricesBody">
-                                <tr><td colspan="3">Choose a month to load prices.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="billing-actions">
-                        <button type="button" id="saveMonthlyPricesButton">
-                            Save monthly prices
-                        </button>
-                        <button type="button" id="lockMonthlyPricesButton">
-                            Lock prices for this month
-                        </button>
-                    </div>
-
-                    <div class="billing-section-heading billing-preview-heading">
-                        <div>
-                            <h4>Bill preview</h4>
-                            <p>Only Delivered quantities are charged. Skipped quantities are not charged.</p>
+                            <h3>Payments &amp; balances</h3>
+                            <p>Record payments, review account history, and track carried-forward balances.</p>
                         </div>
                     </div>
 
-                    <p id="billingCoverageMessage" class="billing-coverage"
+                    <p id="paymentsMessage" class="billing-message"
                         role="status" aria-live="polite"></p>
 
-                    <div class="table-wrapper">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Customer</th>
-                                    <th>Product</th>
-                                    <th>Delivered</th>
-                                    <th>Rate</th>
-                                    <th>Pending / Skipped</th>
-                                    <th>Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody id="billPreviewBody">
-                                <tr><td colspan="6">Lock prices to view a bill preview.</td></tr>
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <th colspan="5">Recorded delivered total</th>
-                                    <th id="billPreviewTotal">₹0.00</th>
-                                </tr>
-                            </tfoot>
-                        </table>
+                    <div class="payment-summary-grid">
+                        <div class="payment-summary-card">
+                            <span>Net payments</span>
+                            <strong id="paymentsReceivedTotal">₹0.00</strong>
+                        </div>
+                        <div class="payment-summary-card">
+                            <span>Outstanding balance</span>
+                            <strong id="paymentsOutstandingTotal">₹0.00</strong>
+                        </div>
+                        <div class="payment-summary-card">
+                            <span>Customers with balance</span>
+                            <strong id="customersWithBalance">0</strong>
+                        </div>
                     </div>
 
-                    <div class="billing-section-heading pending-review-heading">
+                    <div class="billing-section-heading">
                         <div>
-                            <h4>Pending delivery review</h4>
-                            <p>Resolve each Pending item as Delivered or Skipped before finalizing a bill.</p>
+                            <h4>Customer balances</h4>
+                            <p>Balances include generated monthly bills and all recorded payments.</p>
                         </div>
                     </div>
 
@@ -497,18 +616,92 @@
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Date</th>
+                                    <th>Customer No.</th>
                                     <th>Customer</th>
-                                    <th>Product</th>
-                                    <th>Quantity</th>
-                                    <th>Resolution</th>
+                                    <th>Total billed</th>
+                                    <th>Net payments</th>
+                                    <th>Balance due / credit</th>
+                                    <th>Account</th>
                                 </tr>
                             </thead>
-                            <tbody id="pendingDeliveriesBody">
-                                <tr><td colspan="5">Lock prices to review pending deliveries.</td></tr>
+                            <tbody id="paymentsCustomersBody">
+                                <tr><td colspan="6">Open Payments to load customer balances.</td></tr>
                             </tbody>
                         </table>
                     </div>
+
+                    <section id="paymentCustomerPanel" class="payment-customer-panel"
+                        style="display: none;">
+                        <div class="billing-section-heading">
+                            <div>
+                                <h4 id="paymentCustomerTitle">Customer account</h4>
+                                <p id="paymentCustomerContact"></p>
+                            </div>
+                            <div class="payment-account-totals">
+                                <span>Balance due / credit</span>
+                                <strong id="paymentCustomerBalance">₹0.00</strong>
+                            </div>
+                        </div>
+
+                        <div class="payment-account-summary">
+                            <span>Total billed: <strong id="paymentCustomerTotalBilled">₹0.00</strong></span>
+                            <span>Net payments: <strong id="paymentCustomerTotalPaid">₹0.00</strong></span>
+                        </div>
+
+                        <form id="paymentForm" class="payment-form">
+                            <h4>Record a payment</h4>
+                            <label for="paymentAmount">Amount (₹) *</label>
+                            <input id="paymentAmount" type="number" min="0.01"
+                                step="0.01" required>
+
+                            <label for="paymentDate">Payment date *</label>
+                            <input id="paymentDate" type="date" required>
+
+                            <label for="paymentMethod">Method *</label>
+                            <select id="paymentMethod" required>
+                                <option value="cash">Cash</option>
+                                <option value="upi">UPI</option>
+                                <option value="bank_transfer">Bank transfer</option>
+                                <option value="cheque">Cheque</option>
+                                <option value="other">Other</option>
+                            </select>
+
+                            <label for="paymentReference">Transaction/reference ID</label>
+                            <input id="paymentReference" type="text" maxlength="200">
+
+                            <label for="paymentNote">Note</label>
+                            <textarea id="paymentNote" maxlength="1000"></textarea>
+
+                            <button type="submit" id="recordPaymentButton">
+                                Save payment
+                            </button>
+                        </form>
+
+                        <div class="billing-section-heading">
+                            <div>
+                                <h4>Payment history</h4>
+                                <p>Reversals are retained in the history and update the carried-forward balance.</p>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Entry</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Reference</th>
+                                        <th>Note</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paymentHistoryBody">
+                                    <tr><td colspan="7">Select a customer account to load payment history.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
                 </div>
             </section>
 
@@ -520,11 +713,14 @@
         </main>
     </div>
 
+    <section id="customerBillsPrintable" hidden></section>
+
     <script type="module" src="../assets/js/app.js"></script>
     <script type="module" src="../assets/js/features/dashboard.js"></script>
     <script type="module" src="../assets/js/features/customers.js"></script>
     <script type="module" src="../assets/js/features/products.js"></script>
     <script type="module" src="../assets/js/features/billing.js"></script>
+    <script type="module" src="../assets/js/features/payments.js"></script>
 </body>
 
 </html>

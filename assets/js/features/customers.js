@@ -18,6 +18,7 @@ const customersNavLink = document.getElementById('customersNavLink');
 const customersSection = document.getElementById('customersSection');
 const productsSection = document.getElementById('productsSection');
 const billingSection = document.getElementById('billingSection');
+const paymentsSection = document.getElementById('paymentsSection');
 const addCustomerButton = document.getElementById('addCustomerButton');
 const showCustomerFormButton =
     document.getElementById('showCustomerFormButton');
@@ -96,6 +97,7 @@ function showCustomersPage() {
 
     productsSection.style.display = 'none';
     billingSection.style.display = 'none';
+    paymentsSection.style.display = 'none';
     customersSection.style.display = 'block';
     document.querySelector('.topbar h1').textContent = 'Customers';
     document.querySelector('.topbar p').textContent =

@@ -22,6 +22,7 @@ assets/
         utils.js      # Customer helpers
       dashboard.js
       billing.js       # Monthly price setup and bill previews
+      payments.js      # Customer payment ledger and carried-forward balances
       products.js
     lib/        # Shared service clients
 database/
@@ -120,8 +121,21 @@ locked prices; create a separate product when the measurement unit changes.
 Days before this migration was applied cannot be reconstructed reliably from
 the current assignments; use a fully covered month for billing. The preview
 charges only Delivered quantities, shows Skipped as zero, and provides owner
-controls to resolve Pending items. Payments and finalized invoices are not
-part of this migration.
+controls to resolve Pending items. Set and lock month-specific prices in
+Manage Products; Monthly Bills is for reviewing and printing bill previews.
+Payments and finalized invoices are not part of this migration.
+
+Migration `006_customer_payments.sql` adds saved monthly bill snapshots and the
+owner Payments section. Apply it after `005`. **Generate & print all bills**
+stores each customer’s month bill once; later generations use that saved
+snapshot. A generated bill’s delivered, skipped, and pending details do not
+change if delivery statuses are edited afterward, so resolve Pending items
+before generating when possible. Customer balances carry forward as generated
+bills minus payments plus reversal amounts. Payments are recorded at the
+customer-account level, can be partial, and include a payment date, method,
+optional reference, and note. Corrections are recorded as reversal entries;
+payment entries are not edited or deleted. No opening balances are imported.
+The Payments section shows each account’s balance and full payment history.
 
 The invitation endpoint is a Supabase Edge Function and must be deployed
 separately from Vite:

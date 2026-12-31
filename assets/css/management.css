@@ -4,13 +4,15 @@
 
 #customersSection,
 #productsSection,
-#billingSection {
+#billingSection,
+#paymentsSection {
     margin-top: 20px;
 }
 
 #customersSection .panel,
 #productsSection .panel,
-#billingSection .panel {
+#billingSection .panel,
+#paymentsSection .panel {
     max-width: 1050px;
     margin: 0 auto;
     padding: 30px;
@@ -21,7 +23,8 @@
 
 #customersSection .panel-header,
 #productsSection .panel-header,
-#billingSection .panel-header {
+#billingSection .panel-header,
+#paymentsSection .panel-header {
     padding-bottom: 20px;
     border-bottom: 1px solid #edf0f4;
     margin-bottom: 25px;
@@ -29,14 +32,16 @@
 
 #customersSection .panel-header h3,
 #productsSection .panel-header h3,
-#billingSection .panel-header h3 {
+#billingSection .panel-header h3,
+#paymentsSection .panel-header h3 {
     font-size: 21px;
     color: #172b4d;
 }
 
 #customersSection .panel-header p,
 #productsSection .panel-header p,
-#billingSection .panel-header p {
+#billingSection .panel-header p,
+#paymentsSection .panel-header p {
     font-size: 13px;
     color: #8792a5;
 }
@@ -343,24 +348,28 @@
 /* CUSTOMER AND PRODUCT TABLES */
 
 #customersSection .table-wrapper,
-#productsSection .table-wrapper {
+#productsSection .table-wrapper,
+#paymentsSection .table-wrapper {
     margin-top: 25px;
 }
 
 #customersSection table th,
-#productsSection table th {
+#productsSection table th,
+#paymentsSection table th {
     background: #f8fafc;
     white-space: nowrap;
 }
 
 #customersSection table td,
 #productsSection table td,
-#billingSection table td {
+#billingSection table td,
+#paymentsSection table td {
     vertical-align: middle;
 }
 
 #customersSection table button,
-#productsSection table button {
+#productsSection table button,
+#paymentsSection table button {
     padding: 7px 11px;
     margin: 3px;
     border: 1px solid #dce3ec;
@@ -371,7 +380,8 @@
 }
 
 #customersSection table button:hover,
-#productsSection table button:hover {
+#productsSection table button:hover,
+#paymentsSection table button:hover {
     background: #eff8f4;
     border-color: #279e7a;
 }
@@ -391,6 +401,7 @@
 
 .billing-month-picker input,
 #billingSection table input,
+#monthlyPricesBody input,
 #billingSection table select {
     min-height: 38px;
     padding: 8px 10px;
@@ -401,7 +412,59 @@
     font: inherit;
 }
 
-#billingSection table input {
+.billing-customer-picker {
+    display: grid;
+    gap: 6px;
+    max-width: 440px;
+    margin-bottom: 14px;
+}
+
+.billing-customer-picker label {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.billing-customer-picker select {
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    background: white;
+    color: #202b3c;
+    font: inherit;
+}
+
+.billing-customer-picker select:disabled {
+    background: #f8fafc;
+    color: #8792a5;
+}
+
+.billing-customer-summary {
+    margin: 12px 0;
+    color: #344054;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.billing-print-button {
+    margin-top: 12px;
+    padding: 9px 13px;
+    border: 1px solid #16835d;
+    border-radius: 7px;
+    background: #16835d;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.billing-print-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+#billingSection table input,
+#monthlyPricesBody input {
     width: 140px;
 }
 
@@ -488,8 +551,401 @@
     margin-top: 34px;
 }
 
+.customer-bill-heading {
+    margin-top: 28px;
+}
+
 .pending-review-heading {
     margin-top: 34px;
+}
+
+.payment-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 28px;
+}
+
+.payment-summary-card {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #e6ebf2;
+    border-radius: 10px;
+    background: #f9fbfd;
+}
+
+.payment-summary-card span,
+.payment-account-totals span {
+    color: #69758a;
+    font-size: 12px;
+}
+
+.payment-summary-card strong,
+.payment-account-totals strong {
+    color: #172b4d;
+    font-size: 18px;
+}
+
+.payment-customer-panel {
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid #edf0f4;
+}
+
+.payment-account-totals {
+    display: grid;
+    gap: 5px;
+    text-align: right;
+}
+
+.payment-account-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 8px 0 20px;
+    color: #475467;
+    font-size: 13px;
+}
+
+.payment-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 16px;
+    margin-bottom: 24px;
+    padding: 20px;
+    border: 1px solid #edf0f4;
+    border-radius: 10px;
+    background: #f9fbfd;
+}
+
+.payment-form h4,
+.payment-form button {
+    grid-column: 1 / -1;
+}
+
+.payment-form label {
+    align-self: end;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.payment-form input,
+.payment-form select,
+.payment-form textarea {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    background: white;
+    color: #202b3c;
+    font: inherit;
+}
+
+.payment-form textarea {
+    min-height: 70px;
+    resize: vertical;
+}
+
+.payment-form button {
+    justify-self: start;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 7px;
+    background: #16835d;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.payment-form button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.payment-credit {
+    color: #16835d;
+}
+
+.payment-due {
+    color: #a33b2f;
+}
+
+/* MANAGEMENT SURFACES */
+
+#customersSection .panel,
+#productsSection .panel,
+#billingSection .panel,
+#paymentsSection .panel {
+    max-width: 1240px;
+    border-color: #e2e9ee;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(23, 43, 77, 0.07);
+}
+
+#customersSection .panel-header h3,
+#productsSection .panel-header h3,
+#billingSection .panel-header h3,
+#paymentsSection .panel-header h3 {
+    position: relative;
+    padding-left: 15px;
+    color: #183d37;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+#customersSection .panel-header h3::before,
+#productsSection .panel-header h3::before,
+#billingSection .panel-header h3::before,
+#paymentsSection .panel-header h3::before {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 0;
+    width: 4px;
+    border-radius: 4px;
+    background: #279e7a;
+    content: "";
+}
+
+#customersSection .panel-header p,
+#productsSection .panel-header p,
+#billingSection .panel-header p,
+#paymentsSection .panel-header p {
+    color: #66758a;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.customer-search {
+    max-width: 520px;
+    margin-bottom: 18px;
+}
+
+.customer-search input,
+#customerSearch {
+    min-height: 43px;
+    border-color: #d7e1e5;
+    border-radius: 10px;
+    background: #fbfdfd;
+}
+
+.management-table-card,
+.monthly-pricing-panel {
+    overflow: hidden;
+    border: 1px solid #e3ebe9;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.management-table-card {
+    margin-top: 20px;
+}
+
+.management-table-card .table-wrapper {
+    margin-top: 0 !important;
+}
+
+.monthly-pricing-panel {
+    margin-top: 24px;
+    padding: 20px;
+    background: #f9fcfb;
+}
+
+.monthly-pricing-panel .billing-section-heading {
+    margin-top: 0;
+}
+
+.monthly-pricing-panel .billing-month-picker {
+    margin-bottom: 14px;
+}
+
+#customersSection table,
+#productsSection table,
+#billingSection table,
+#paymentsSection table {
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #344054;
+}
+
+#customersSection table th,
+#productsSection table th,
+#billingSection table th,
+#paymentsSection table th {
+    padding: 13px 12px;
+    border-bottom: 1px solid #dfe9e5;
+    background: #f1f7f5;
+    color: #49645d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+#customersSection table td,
+#productsSection table td,
+#billingSection table td,
+#paymentsSection table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf1f0;
+    color: #475467;
+    line-height: 1.5;
+}
+
+#customersSection tbody tr:last-child td,
+#productsSection tbody tr:last-child td,
+#billingSection tbody tr:last-child td,
+#paymentsSection tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+#customersSection tbody tr:hover,
+#productsSection tbody tr:hover,
+#billingSection tbody tr:hover,
+#paymentsSection tbody tr:hover {
+    background: #f7fbf9;
+}
+
+#customersSection table td:nth-child(2),
+#productsSection table td:first-child,
+#billingSection #billPreviewBody td:nth-child(2),
+#billingSection #pendingDeliveriesBody td:nth-child(2) {
+    color: #183d37;
+    font-weight: 650;
+}
+
+#customersSection table td:first-child,
+#billingSection #billPreviewBody td:first-child {
+    color: #61736f;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#customersSection tbody td[colspan],
+#productsSection tbody td[colspan],
+#billingSection tbody td[colspan],
+#paymentsSection tbody td[colspan] {
+    padding: 24px 12px;
+    color: #7a8798;
+    font-weight: 400;
+    text-align: center;
+}
+
+.table-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.table-status::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.table-status.is-active {
+    background: #e8f7ef;
+    color: #13744f;
+}
+
+.table-status.is-inactive {
+    background: #f0f2f5;
+    color: #667085;
+}
+
+.billing-workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.billing-module-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #e2e9ee;
+    border-radius: 14px;
+    background: #fbfcfe;
+    box-shadow: 0 5px 16px rgba(23, 43, 77, 0.035);
+}
+
+.billing-module-card .billing-section-heading {
+    align-items: flex-start;
+    margin: 0 0 14px;
+}
+
+.billing-module-card .billing-section-heading h4,
+.monthly-pricing-panel .billing-section-heading h4 {
+    color: #183d37;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.billing-module-card .billing-section-heading p,
+.monthly-pricing-panel .billing-section-heading p {
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.billing-module-card .table-wrapper {
+    margin-top: 12px;
+}
+
+.billing-module-card .billing-print-button {
+    flex-shrink: 0;
+    margin-top: 0;
+}
+
+.pending-review-card {
+    grid-column: 1 / -1;
+}
+
+#customersSection table button,
+#productsSection table button,
+#paymentsSection table button,
+.billing-actions button,
+#pendingDeliveriesBody button {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color 0.18s ease, border-color 0.18s ease,
+        color 0.18s ease, transform 0.18s ease;
+}
+
+#customersSection table button:hover,
+#productsSection table button:hover,
+#paymentsSection table button:hover,
+.billing-actions button:hover,
+#pendingDeliveriesBody button:hover {
+    transform: translateY(-1px);
+}
+
+#customersSection button:focus-visible,
+#productsSection button:focus-visible,
+#billingSection button:focus-visible,
+#paymentsSection button:focus-visible,
+#customersSection input:focus-visible,
+#customersSection select:focus-visible,
+#productsSection input:focus-visible,
+#productsSection select:focus-visible,
+#billingSection input:focus-visible,
+#billingSection select:focus-visible {
+    outline: 3px solid rgba(39, 158, 122, 0.24);
+    outline-offset: 2px;
 }
 
 /* MOBILE FORMS */
@@ -497,7 +953,8 @@
 @media (max-width: 700px) {
     #customersSection .panel,
     #productsSection .panel,
-    #billingSection .panel {
+    #billingSection .panel,
+    #paymentsSection .panel {
         padding: 17px;
     }
 
@@ -557,5 +1014,132 @@
 
     .billing-section-heading {
         flex-direction: column;
+    }
+
+    .payment-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-form {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .payment-form h4,
+    .payment-form button {
+        grid-column: 1;
+    }
+
+    .payment-account-totals {
+        text-align: left;
+    }
+
+    .monthly-pricing-panel {
+        padding: 15px;
+    }
+
+    .billing-workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .pending-review-card {
+        grid-column: auto;
+    }
+
+    .billing-module-card {
+        padding: 14px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1050px) {
+    .billing-workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pending-review-card {
+        grid-column: auto;
+    }
+}
+
+@media print {
+    @page {
+        margin: 15mm;
+    }
+
+    body > :not(#customerBillsPrintable) {
+        display: none !important;
+    }
+
+    #customerBillsPrintable,
+    #customerBillsPrintable[hidden] {
+        display: block !important;
+        color: #202b3c;
+        font-family: Arial, sans-serif;
+    }
+
+    .print-customer-bill {
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .print-customer-bill:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .print-bill-header {
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .print-bill-header h1 {
+        margin-bottom: 8px;
+        font-size: 24px;
+    }
+
+    .print-bill-header h2 {
+        font-size: 18px;
+    }
+
+    .print-bill-header p {
+        margin-top: 6px;
+        color: #475467;
+    }
+
+    .print-bill-customer {
+        margin-bottom: 16px;
+        line-height: 1.7;
+    }
+
+    #customerBillsPrintable table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+
+    #customerBillsPrintable table th,
+    #customerBillsPrintable table td {
+        padding: 8px;
+        border: 1px solid #cbd5e1;
+        color: #202b3c;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    #customerBillsPrintable table th {
+        background: #f1f5f9 !important;
+        font-weight: 700;
+        print-color-adjust: exact;
+    }
+
+    #customerBillsPrintable table tfoot th {
+        font-size: 12px;
+    }
+
+    .print-bill-note {
+        margin-top: 14px;
+        color: #475467;
+        font-size: 11px;
     }
 }

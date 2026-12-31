@@ -1,5 +1,6 @@
 
 import { supabase } from '../lib/supabase.js';
+import { getBusinessDate } from './deliveries/data.js';
 
 // HTML elements
 const productsNavLink = document.getElementById('productsNavLink');
@@ -7,11 +8,22 @@ const dashboardNavLink = document.getElementById('dashboardNavLink');
 const productsSection = document.getElementById('productsSection');
 const customersSection = document.getElementById('customersSection');
 const billingSection = document.getElementById('billingSection');
+const paymentsSection = document.getElementById('paymentsSection');
+const billingMonth = document.getElementById('billingMonth');
 const navLinks = document.querySelectorAll('.nav-link');
 
 const showProductFormButton = document.getElementById('showProductFormButton');
 const productForm = document.getElementById('productForm');
 const cancelProductButton = document.getElementById('cancelProductButton');
+const monthlyPriceMonth = document.getElementById('monthlyPriceMonth');
+const monthlyPriceMessage = document.getElementById('monthlyPriceMessage');
+const monthlyPricesBody = document.getElementById('monthlyPricesBody');
+const monthlyPricingLockStatus =
+    document.getElementById('monthlyPricingLockStatus');
+const saveMonthlyPricesButton =
+    document.getElementById('saveMonthlyPricesButton');
+const lockMonthlyPricesButton =
+    document.getElementById('lockMonthlyPricesButton');
 
 const productsTableBody = document.getElementById('productsTableBody');
 const productMessage = document.getElementById('productMessage');
@@ -44,6 +56,7 @@ dashboardNavLink.addEventListener('click', (event) => {
     productsSection.style.display = 'none';
     customersSection.style.display = 'none';
     billingSection.style.display = 'none';
+    paymentsSection.style.display = 'none';
 
     document.querySelector('.topbar h1').textContent = 'Dashboard';
     document.querySelector('.topbar p').textContent =
@@ -62,15 +75,20 @@ productsNavLink.addEventListener('click', async (event) => {
 
     customersSection.style.display = 'none';
     billingSection.style.display = 'none';
+    paymentsSection.style.display = 'none';
     productsSection.style.display = 'block';
 
     document.querySelector('.topbar h1').textContent = 'Manage Products';
     document.querySelector('.topbar p').textContent =
-        'Manage your products and standard prices.';
+        'Manage your products, standard prices, and monthly billing rates.';
 
     setActiveNavLink(productsNavLink);
 
+    if (billingMonth.value) {
+        monthlyPriceMonth.value = billingMonth.value;
+    }
     await loadProducts();
+    await loadMonthlyPrices();
 });
 
 // Show product form
@@ -129,7 +147,9 @@ async function loadProducts() {
         const row = document.createElement('tr');
 
         const nameCell = document.createElement('td');
-        nameCell.textContent = product.name;
+        const productName = document.createElement('strong');
+        productName.textContent = product.name;
+        nameCell.appendChild(productName);
 
         const unitCell = document.createElement('td');
         unitCell.textContent = product.unit;
@@ -139,7 +159,12 @@ async function loadProducts() {
             `₹${Number(product.standard_price).toFixed(2)} / ${product.unit}`;
 
         const statusCell = document.createElement('td');
-        statusCell.textContent = product.is_active ? 'Active' : 'Inactive';
+        const statusBadge = document.createElement('span');
+        statusBadge.className = product.is_active
+            ? 'table-status is-active'
+            : 'table-status is-inactive';
+        statusBadge.textContent = product.is_active ? 'Active' : 'Inactive';
+        statusCell.appendChild(statusBadge);
 
         const actionsCell = document.createElement('td');
 
@@ -181,6 +206,264 @@ async function loadProducts() {
 
         productsTableBody.appendChild(row);
     });
+}
+
+function selectedPricingMonthStart() {
+    if (!/^\d{4}-\d{2}$/.test(monthlyPriceMonth.value)) {
+        throw new Error('Choose a valid pricing month.');
+    }
+
+    return `${monthlyPriceMonth.value}-01`;
+}
+
+function setMonthlyPriceMessage(message, type = '') {
+    monthlyPriceMessage.textContent = message;
+    monthlyPriceMessage.className = `billing-message ${type}`.trim();
+}
+
+function renderMonthlyPrices(products, prices, isLocked) {
+    monthlyPricesBody.replaceChildren();
+    saveMonthlyPricesButton.disabled = isLocked || products.length === 0;
+    lockMonthlyPricesButton.disabled = isLocked || products.length === 0;
+
+    if (products.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 3;
+        cell.textContent = 'Add products before setting monthly prices.';
+        row.appendChild(cell);
+        monthlyPricesBody.appendChild(row);
+        return;
+    }
+
+    const savedPrices = new Map(
+        prices.map(price => [String(price.product_id), price])
+    );
+
+    products.forEach(product => {
+        const row = document.createElement('tr');
+        const productCell = document.createElement('td');
+        const name = document.createElement('strong');
+        const unit = document.createElement('small');
+        const statusCell = document.createElement('td');
+        const priceCell = document.createElement('td');
+        const priceInput = document.createElement('input');
+        const savedPrice = savedPrices.get(String(product.id));
+        const displayedName = isLocked && savedPrice
+            ? savedPrice.product_name
+            : product.name;
+        const displayedUnit = isLocked && savedPrice
+            ? savedPrice.product_unit
+            : product.unit;
+
+        name.textContent = displayedName;
+        unit.textContent = ` per ${displayedUnit}`;
+        unit.className = 'billing-secondary';
+        productCell.append(name, unit);
+        const statusBadge = document.createElement('span');
+        statusBadge.className = product.is_active
+            ? 'table-status is-active'
+            : 'table-status is-inactive';
+        statusBadge.textContent = product.is_active ? 'Active' : 'Inactive';
+        statusCell.appendChild(statusBadge);
+
+        priceInput.type = 'number';
+        priceInput.min = '0';
+        priceInput.step = '0.01';
+        priceInput.required = true;
+        const priceValue = savedPrice
+            ? Number(savedPrice.unit_price)
+            : isLocked
+                ? NaN
+                : Number(product.standard_price);
+        priceInput.value = Number.isFinite(priceValue)
+            ? priceValue.toFixed(2)
+            : '';
+        priceInput.disabled = isLocked;
+        priceInput.setAttribute(
+            'aria-label',
+            `Monthly price for ${displayedName} per ${displayedUnit}`
+        );
+        priceInput.dataset.monthlyPrice = 'true';
+        priceInput.dataset.productId = product.id;
+
+        priceCell.appendChild(priceInput);
+        row.append(productCell, statusCell, priceCell);
+        monthlyPricesBody.appendChild(row);
+    });
+}
+
+async function loadMonthlyPrices() {
+    let monthStart;
+    try {
+        monthStart = selectedPricingMonthStart();
+    } catch (error) {
+        setMonthlyPriceMessage(error.message, 'error');
+        saveMonthlyPricesButton.disabled = true;
+        lockMonthlyPricesButton.disabled = true;
+        return;
+    }
+
+    setMonthlyPriceMessage('');
+    monthlyPricingLockStatus.textContent = '';
+    saveMonthlyPricesButton.disabled = true;
+    lockMonthlyPricesButton.disabled = true;
+    monthlyPricesBody.innerHTML =
+        '<tr><td colspan="3">Loading monthly prices…</td></tr>';
+
+    try {
+        const [productsResult, pricesResult, statusResult] =
+            await Promise.all([
+                supabase
+                    .from('products')
+                    .select('id, name, unit, standard_price, is_active')
+                    .order('name'),
+                supabase
+                    .from('monthly_product_prices')
+                    .select('product_id, unit_price, product_name, product_unit')
+                    .eq('month_start', monthStart),
+                supabase.rpc('get_monthly_billing_status', {
+                    p_month_start: monthStart
+                })
+            ]);
+
+        if (productsResult.error) {
+            throw productsResult.error;
+        }
+        if (pricesResult.error) {
+            throw pricesResult.error;
+        }
+        if (statusResult.error) {
+            throw statusResult.error;
+        }
+
+        const status = (statusResult.data || [])[0];
+        if (!status) {
+            throw new Error('Monthly billing status was not returned.');
+        }
+
+        const products = productsResult.data || [];
+        const isLocked = Boolean(status.rates_locked_at);
+        renderMonthlyPrices(products, pricesResult.data || [], isLocked);
+        monthlyPricingLockStatus.textContent = isLocked
+            ? `Prices locked at ${new Date(status.rates_locked_at).toLocaleString('en-IN')}`
+            : 'Prices are not locked.';
+        saveMonthlyPricesButton.disabled =
+            isLocked || products.length === 0;
+        lockMonthlyPricesButton.disabled =
+            isLocked || products.length === 0;
+    } catch (error) {
+        console.error('Unable to load monthly prices:', error);
+        setMonthlyPriceMessage(
+            `Unable to load monthly prices: ${error.message}`,
+            'error'
+        );
+        monthlyPricingLockStatus.textContent = '';
+        monthlyPricesBody.innerHTML =
+            '<tr><td colspan="3">Unable to load monthly prices.</td></tr>';
+    }
+}
+
+async function saveMonthlyPrices() {
+    const inputs = [
+        ...monthlyPricesBody.querySelectorAll('[data-monthly-price]')
+    ];
+    const productIds = [];
+    const unitPrices = [];
+
+    for (const input of inputs) {
+        if (input.value.trim() === '') {
+            setMonthlyPriceMessage(
+                'Enter a valid non-negative price for every product.',
+                'error'
+            );
+            input.focus();
+            return;
+        }
+
+        const value = Number(input.value);
+        if (!Number.isFinite(value) || value < 0) {
+            setMonthlyPriceMessage(
+                'Enter a valid non-negative price for every product.',
+                'error'
+            );
+            input.focus();
+            return;
+        }
+
+        productIds.push(input.dataset.productId);
+        unitPrices.push(value);
+    }
+
+    saveMonthlyPricesButton.disabled = true;
+    try {
+        const { error } = await supabase.rpc('save_monthly_product_prices', {
+            p_month_start: selectedPricingMonthStart(),
+            p_product_ids: productIds,
+            p_unit_prices: unitPrices
+        });
+        if (error) {
+            throw error;
+        }
+
+        await loadMonthlyPrices();
+        setMonthlyPriceMessage('Monthly prices saved.', 'success');
+    } catch (error) {
+        console.error('Unable to save monthly prices:', error);
+        setMonthlyPriceMessage(
+            `Unable to save monthly prices: ${error.message}`,
+            'error'
+        );
+    } finally {
+        const isLocked =
+            monthlyPricingLockStatus.textContent.startsWith('Prices locked at ');
+        const hasProducts =
+            monthlyPricesBody.querySelector('[data-monthly-price]');
+        saveMonthlyPricesButton.disabled = isLocked || !hasProducts;
+        lockMonthlyPricesButton.disabled = isLocked || !hasProducts;
+    }
+}
+
+async function lockMonthlyPrices() {
+    let monthStart;
+    try {
+        monthStart = selectedPricingMonthStart();
+    } catch (error) {
+        setMonthlyPriceMessage(error.message, 'error');
+        return;
+    }
+
+    if (!window.confirm(
+        `Lock the prices for ${monthlyPriceMonth.value}? They cannot be edited after locking.`
+    )) {
+        return;
+    }
+
+    lockMonthlyPricesButton.disabled = true;
+    try {
+        const { error } = await supabase.rpc('lock_monthly_product_prices', {
+            p_month_start: monthStart
+        });
+        if (error) {
+            throw error;
+        }
+
+        await loadMonthlyPrices();
+        setMonthlyPriceMessage('Monthly prices are locked.', 'success');
+    } catch (error) {
+        console.error('Unable to lock monthly prices:', error);
+        setMonthlyPriceMessage(
+            `Unable to lock monthly prices: ${error.message}`,
+            'error'
+        );
+    } finally {
+        const isLocked =
+            monthlyPricingLockStatus.textContent.startsWith('Prices locked at ');
+        const hasProducts =
+            monthlyPricesBody.querySelector('[data-monthly-price]');
+        saveMonthlyPricesButton.disabled = isLocked || !hasProducts;
+        lockMonthlyPricesButton.disabled = isLocked || !hasProducts;
+    }
 }
 
 // Edit product
@@ -290,6 +573,7 @@ productForm.addEventListener('submit', async (event) => {
         editingProductId = null;
 
         await loadProducts();
+        await loadMonthlyPrices();
 
     } catch (error) {
 
@@ -322,6 +606,7 @@ async function changeProductStatus(productId, newStatus) {
     }
 
     await loadProducts();
+    await loadMonthlyPrices();
 }
 
 async function deleteProduct(product, button) {
@@ -354,6 +639,7 @@ async function deleteProduct(product, button) {
         }
 
         await loadProducts();
+        await loadMonthlyPrices();
     } catch (error) {
         console.error('Product delete error:', error);
         window.alert('Unable to delete product: ' + error.message);
@@ -363,4 +649,11 @@ async function deleteProduct(product, button) {
 }
 
 // Initial product loading
+monthlyPriceMonth.value = getBusinessDate().slice(0, 7);
+monthlyPriceMonth.addEventListener('change', () => {
+    billingMonth.value = monthlyPriceMonth.value;
+    loadMonthlyPrices();
+});
+saveMonthlyPricesButton.addEventListener('click', saveMonthlyPrices);
+lockMonthlyPricesButton.addEventListener('click', lockMonthlyPrices);
 loadProducts();

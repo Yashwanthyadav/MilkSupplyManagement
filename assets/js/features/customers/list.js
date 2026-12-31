@@ -117,6 +117,8 @@ export function createCustomerListView({
             const productsCell = document.createElement('td');
             const statusCell = document.createElement('td');
             const actionsCell = document.createElement('td');
+            const customerName = document.createElement('strong');
+            const statusBadge = document.createElement('span');
             const editButton = document.createElement('button');
             const statusButton = document.createElement('button');
             const phoneNumbers = customer.contacts.length
@@ -128,7 +130,8 @@ export function createCustomerListView({
 
             serialNumberCell.textContent =
                 formatCustomerSerialNumber(customer.serial_number);
-            nameCell.textContent = customer.name;
+            customerName.textContent = customer.name;
+            nameCell.appendChild(customerName);
             phoneCell.textContent =
                 phoneNumbers.filter(Boolean).join(', ') || '—';
             addressCell.textContent =
@@ -138,8 +141,12 @@ export function createCustomerListView({
                     `${assignment.productName}: ${assignment.dailyQuantity} ` +
                     `${assignment.productUnit}/day`
                 ).join('; ') || '—';
-            statusCell.textContent =
+            statusBadge.className = customer.is_active
+                ? 'table-status is-active'
+                : 'table-status is-inactive';
+            statusBadge.textContent =
                 customer.is_active ? 'Active' : 'Inactive';
+            statusCell.appendChild(statusBadge);
 
             editButton.type = 'button';
             editButton.textContent = 'Edit';
